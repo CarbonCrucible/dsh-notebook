@@ -1,0 +1,13 @@
+.git
+data
+backups
+tests
+client
+docs
+locale
+host
+icon.svg
+cordis.patch.yml
+node_modules
+*.md
+.scratch

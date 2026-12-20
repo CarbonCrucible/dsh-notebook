@@ -1,0 +1,36 @@
+name: dsh-notebook-sync
+
+services:
+  sync:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: dsh-notebook-sync:0.1.0
+    container_name: dsh-notebook-sync
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATA_DIR: /data
+      NOTEBOOK_DB: /data/notebook.sqlite
+    ports:
+      # Bound to server loopback only. Reach it through an SSH tunnel until an encrypted entry is chosen.
+      - "127.0.0.1:${NOTEBOOK_HOST_PORT:-18080}:8787"
+    volumes:
+      - notebook-data:/data
+    mem_limit: 192m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  notebook-data:
+    name: dsh-notebook-sync-data

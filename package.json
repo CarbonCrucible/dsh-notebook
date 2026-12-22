@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-notebook",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "description": "A local-first calendar notebook for DeepSeek Harness with sidebar navigation, an independent main view, and private-server sync.",
   "type": "module",

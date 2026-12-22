@@ -732,16 +732,8 @@ window.__ModuleLoader__.load({
       return { timed, start, end, duration, phase, progress };
     }
 
-    function defaultTaskTimes(date, now = new Date()) {
-      if (date !== dateString(now.getFullYear(), now.getMonth() + 1, now.getDate())) {
-        return { startTime: '09:00', endTime: '10:00' };
-      }
-      const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      let startMinutes = Math.ceil((nowMinutes + 1) / 30) * 30;
-      if (startMinutes >= 23 * 60 + 30) startMinutes = 23 * 60;
-      const endMinutes = Math.min(startMinutes + 60, 23 * 60 + 59);
-      const clock = minutes => pad2(Math.floor(minutes / 60)) + ':' + pad2(minutes % 60);
-      return { startTime: clock(startMinutes), endTime: clock(endMinutes) };
+    function defaultTaskTimes() {
+      return { startTime: '00:00', endTime: '23:00' };
     }
 
     /** Compact, localized duration from whole seconds. Units larger than the precision are omitted only when zero. */

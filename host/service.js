@@ -87,6 +87,7 @@ function fromServerTask(serverTask) {
     endDate: serverTask.endDate,
     startTime: serverTask.startTime ?? null,
     endTime: serverTask.endTime ?? null,
+    completedAt: serverTask.completedAt ?? null,
     createdAt: serverTask.createdAt,
     updatedAt: serverTask.updatedAt,
     deletedAt: serverTask.deletedAt,
@@ -107,6 +108,7 @@ function toPublicTask(task) {
     endDate: task.endDate,
     startTime: task.startTime ?? null,
     endTime: task.endTime ?? null,
+    completedAt: task.completedAt ?? null,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
     color: task.color ?? null,
@@ -123,6 +125,7 @@ function publicServerTask(task) {
     endDate: task.endDate,
     startTime: task.startTime ?? null,
     endTime: task.endTime ?? null,
+    completedAt: task.completedAt ?? null,
     deletedAt: task.deletedAt,
     color: task.color ?? null,
     autoTone: task.autoTone ?? null,
@@ -238,6 +241,7 @@ export class NotebookService {
         endDate: task.conflict.localEndDate ?? task.pendingOp?.data?.endDate ?? task.endDate,
         startTime: task.conflict.localStartTime ?? task.pendingOp?.data?.startTime ?? task.startTime ?? null,
         endTime: task.conflict.localEndTime ?? task.pendingOp?.data?.endTime ?? task.endTime ?? null,
+        completedAt: task.conflict.localCompletedAt ?? task.pendingOp?.data?.completedAt ?? task.completedAt ?? null,
         serverTask: publicServerTask(task.conflict.current),
         reason: task.conflict.reason,
       }))
@@ -296,6 +300,7 @@ export class NotebookService {
       endDate: checked.value.endDate,
       startTime: checked.value.startTime,
       endTime: checked.value.endTime,
+      completedAt: null,
       color: null,
       autoTone,
       createdAt: now,
@@ -365,6 +370,24 @@ export class NotebookService {
     if ((task.color ?? null) === normalized) return this.getPublicState();
     task.color = normalized;
     task.updatedAt = this.now();
+    task.dirty = true;
+    await this.store.persist();
+    this.scheduleSync();
+    return this.getPublicState();
+  }
+
+  async setTaskCompletion(id, completed) {
+    if (typeof id !== 'string') throw new ServiceError('task_not_found');
+    if (typeof completed !== 'boolean') throw new ServiceError('invalid_completion');
+    const state = this.store.read();
+    const task = state.tasks[id];
+    if (!task || task.deletedAt !== null) throw new ServiceError('task_not_found');
+    if (task.conflict !== null) throw new ServiceError('conflict_unresolved');
+    const current = task.completedAt ?? null;
+    if ((current !== null) === completed) return this.getPublicState();
+    const now = this.now();
+    task.completedAt = completed ? now : null;
+    task.updatedAt = now;
     task.dirty = true;
     await this.store.persist();
     this.scheduleSync();
@@ -542,6 +565,7 @@ export class NotebookService {
                 endDate: task.endDate,
                 startTime: task.startTime ?? null,
                 endTime: task.endTime ?? null,
+                completedAt: task.completedAt ?? null,
                 color: task.color ?? null,
                 autoTone: task.autoTone ?? null,
                 createdAt: task.createdAt,
@@ -572,7 +596,8 @@ export class NotebookService {
       const acceptedIds = new Set();
       const needsTimedProtocol = Object.values(state.tasks).some(task =>
         (task.deletedAt === null && ((task.startTime ?? null) !== null || (task.endTime ?? null) !== null))
-        || (task.pendingOp?.kind === 'put' && ((task.pendingOp.data?.startTime ?? null) !== null || (task.pendingOp.data?.endTime ?? null) !== null)));
+        || (task.deletedAt === null && (task.completedAt ?? null) !== null)
+        || (task.pendingOp?.kind === 'put' && ((task.pendingOp.data?.startTime ?? null) !== null || (task.pendingOp.data?.endTime ?? null) !== null || Object.prototype.hasOwnProperty.call(task.pendingOp.data ?? {}, 'completedAt'))));
       if (needsTimedProtocol) {
         // Protocol 1 servers silently discard startTime/endTime. Never send a timed task until the
         // server has confirmed it understands those fields, otherwise its echo would erase them.
@@ -665,6 +690,7 @@ export class NotebookService {
             localEndDate: task.pendingOp.data?.endDate ?? task.endDate,
             localStartTime: task.pendingOp.data?.startTime ?? task.startTime ?? null,
             localEndTime: task.pendingOp.data?.endTime ?? task.endTime ?? null,
+            localCompletedAt: task.pendingOp.data?.completedAt ?? task.completedAt ?? null,
             detectedAt: now,
           };
         }

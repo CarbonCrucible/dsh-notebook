@@ -107,13 +107,15 @@ function validateOperation(raw, now) {
     : (raw.data.color === undefined ? null : raw.data.color);
   if (raw.data.autoTone !== undefined && !isAutoTone(raw.data.autoTone)) return null;
   const autoTone = raw.data.autoTone === undefined ? null : raw.data.autoTone;
+  if (raw.data.completedAt !== undefined && raw.data.completedAt !== null && !isIsoTimestamp(raw.data.completedAt)) return null;
+  const completedAt = raw.data.completedAt ?? null;
   const createdAt = isIsoTimestamp(raw.data.createdAt) ? raw.data.createdAt : now;
   return {
     opId: raw.opId,
     taskId: raw.taskId,
     kind: 'put',
     baseVersion: raw.baseVersion,
-    data: { ...fields.value, color, autoTone, createdAt },
+    data: { ...fields.value, color, autoTone, completedAt, createdAt },
   };
 }
 
@@ -144,11 +146,11 @@ function processSync(db, device, cursor, operations, now) {
       INSERT INTO processed_ops (notebook_id, op_id, task_id, version, created_at) VALUES (?, ?, ?, ?, ?)
     `);
     const insertTask = db.prepare(`
-      INSERT INTO tasks (notebook_id, id, title, start_date, end_date, start_time, end_time, color, auto_tone, created_at, updated_at, deleted_at, version)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
+      INSERT INTO tasks (notebook_id, id, title, start_date, end_date, start_time, end_time, completed_at, color, auto_tone, created_at, updated_at, deleted_at, version)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
     `);
     const updateTask = db.prepare(`
-      UPDATE tasks SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, color = ?, auto_tone = ?, updated_at = ?, deleted_at = NULL, version = ?
+      UPDATE tasks SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, completed_at = ?, color = ?, auto_tone = ?, updated_at = ?, deleted_at = NULL, version = ?
       WHERE notebook_id = ? AND id = ?
     `);
     const deleteTask = db.prepare(`
@@ -172,7 +174,7 @@ function processSync(db, device, cursor, operations, now) {
             continue;
           }
           rev += 1;
-          insertTask.run(notebookId, op.taskId, op.data.title, op.data.startDate, op.data.endDate, op.data.startTime, op.data.endTime, op.data.color, op.data.autoTone, op.data.createdAt, timestamp, rev);
+          insertTask.run(notebookId, op.taskId, op.data.title, op.data.startDate, op.data.endDate, op.data.startTime, op.data.endTime, op.data.completedAt, op.data.color, op.data.autoTone, op.data.createdAt, timestamp, rev);
           insertProcessed.run(notebookId, op.opId, op.taskId, rev, timestamp);
           receipts.push({ opId: op.opId, status: 'accepted', version: rev });
           continue;
@@ -182,7 +184,7 @@ function processSync(db, device, cursor, operations, now) {
           continue;
         }
         rev += 1;
-        updateTask.run(op.data.title, op.data.startDate, op.data.endDate, op.data.startTime, op.data.endTime, op.data.color, op.data.autoTone, timestamp, rev, notebookId, op.taskId);
+        updateTask.run(op.data.title, op.data.startDate, op.data.endDate, op.data.startTime, op.data.endTime, op.data.completedAt, op.data.color, op.data.autoTone, timestamp, rev, notebookId, op.taskId);
         insertProcessed.run(notebookId, op.opId, op.taskId, rev, timestamp);
         receipts.push({ opId: op.opId, status: 'accepted', version: rev });
         continue;
@@ -217,7 +219,7 @@ function processSync(db, device, cursor, operations, now) {
     db.prepare('UPDATE notebooks SET rev = ? WHERE id = ?').run(rev, notebookId);
     db.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').run(now(), device.deviceId);
     const rows = db.prepare(`
-      SELECT id, title, start_date, end_date, start_time, end_time, color, auto_tone, created_at, updated_at, deleted_at, version
+      SELECT id, title, start_date, end_date, start_time, end_time, completed_at, color, auto_tone, created_at, updated_at, deleted_at, version
       FROM tasks WHERE notebook_id = ? AND version > ? ORDER BY version ASC, id ASC
     `).all(notebookId, cursor);
     db.exec('COMMIT');

@@ -100,6 +100,28 @@ window.__ModuleLoader__.load({
       'timing.endedAgo': '已结束 {duration}',
       'timing.duration': '持续 {duration}',
       'timing.progress': '已进行 {percent}%',
+      'timing.overdue': '已超时',
+      'timing.overdueFor': '已超时 {duration}',
+      'timing.startingSoon': '即将开始',
+      'timing.endingSoon': '即将结束',
+      'timing.completed': '已完成',
+      'timing.completedAt': '完成于 {time}',
+      'timing.within30': '30 分钟内',
+      'quick.label': '快捷时段',
+      'quick.now': '现在开始',
+      'quick.plus1': '+1 小时',
+      'quick.plus2': '+2 小时',
+      'quick.todayEnd': '今天结束',
+      'task.complete': '把“{title}”标记为已完成',
+      'task.reopen': '把“{title}”恢复为未完成',
+      'task.completeBlocked': '请先处理这条事项的同步冲突',
+      'sort.smart': '智能排序',
+      'completed.hidden': '已完成 {count} 项 · 点击展开',
+      'completed.shown': '已完成 {count} 项 · 点击收起',
+      'attention.overdue': '{count} 项已超时',
+      'attention.soon': '{count} 项临近开始或结束',
+      'toast.completed': '已标记为完成',
+      'toast.reopened': '已恢复为未完成',
       'duration.day': '天',
       'duration.hour': '小时',
       'duration.minute': '分钟',
@@ -178,6 +200,7 @@ window.__ModuleLoader__.load({
       'error.date_order': '结束日期不能早于开始日期。',
       'error.invalid_time': '请填写有效的开始和结束时间（时:分），或选择全天。',
       'error.time_order': '同一天内，结束时间必须晚于开始时间。',
+      'error.invalid_completion': '完成状态格式不正确。',
       'error.invalid_color': '请选择自动配色、预设色或有效的十六进制颜色。',
       'error.invalid_server_url': '服务器地址格式不正确。',
       'error.insecure_server_url': '公网服务器必须使用 HTTPS；只有本机回环地址可以使用 HTTP。',
@@ -201,7 +224,7 @@ window.__ModuleLoader__.load({
       'error.invalid_response': '同步服务器返回了无法识别的内容。',
       'error.cursor_ahead': '同步游标与服务器不一致，请检查是否更换了服务器或数据。',
       'error.server_error': '同步服务器暂时出错，本机数据已保留。',
-      'error.server_update_required': '同步服务器版本过旧，暂时无法同步含时分的事项。请更新并重新部署服务器端；本机数据不会丢失。',
+      'error.server_update_required': '同步服务器版本过旧，暂时无法同步时分或完成状态等新字段。请更新并重新部署服务器端；本机数据不会丢失。',
       'error.task_not_found': '这条事项已经不存在。',
       'error.conflict_unresolved': '这条事项还有同步冲突，请先处理冲突。',
       'error.host_unreachable': '无法连接本机 DSH 服务，请确认应用仍在运行。',
@@ -300,6 +323,28 @@ window.__ModuleLoader__.load({
       'timing.endedAgo': 'Ended {duration} ago',
       'timing.duration': 'Duration {duration}',
       'timing.progress': '{percent}% elapsed',
+      'timing.overdue': 'Overdue',
+      'timing.overdueFor': 'Overdue by {duration}',
+      'timing.startingSoon': 'Starting soon',
+      'timing.endingSoon': 'Ending soon',
+      'timing.completed': 'Completed',
+      'timing.completedAt': 'Completed {time}',
+      'timing.within30': 'Within 30 min',
+      'quick.label': 'Quick range',
+      'quick.now': 'Start now',
+      'quick.plus1': '+1 hour',
+      'quick.plus2': '+2 hours',
+      'quick.todayEnd': 'End today',
+      'task.complete': 'Mark “{title}” as completed',
+      'task.reopen': 'Mark “{title}” as not completed',
+      'task.completeBlocked': 'Resolve this task’s sync conflict first',
+      'sort.smart': 'Smart order',
+      'completed.hidden': '{count} completed · Show',
+      'completed.shown': '{count} completed · Hide',
+      'attention.overdue': '{count} overdue',
+      'attention.soon': '{count} starting or ending soon',
+      'toast.completed': 'Marked as completed',
+      'toast.reopened': 'Marked as not completed',
       'duration.day': 'd',
       'duration.hour': 'h',
       'duration.minute': 'm',
@@ -378,6 +423,7 @@ window.__ModuleLoader__.load({
       'error.date_order': 'The end date cannot be earlier than the start date.',
       'error.invalid_time': 'Enter valid start and end times (hour:minute), or choose All day.',
       'error.time_order': 'On the same day, the end time must be later than the start time.',
+      'error.invalid_completion': 'The completion state is not valid.',
       'error.invalid_color': 'Choose automatic coloring, a preset, or a valid hexadecimal color.',
       'error.invalid_server_url': 'That server address is not valid.',
       'error.insecure_server_url': 'A public server must use HTTPS; only a loopback address may use HTTP.',
@@ -401,7 +447,7 @@ window.__ModuleLoader__.load({
       'error.invalid_response': 'The sync server returned data that could not be recognized.',
       'error.cursor_ahead': 'The sync cursor does not match the server. Check whether the server or data changed.',
       'error.server_error': 'The sync server had a temporary error. Local data is safe.',
-      'error.server_update_required': 'The sync server is too old to sync timed tasks. Update and redeploy the server first; your local data is safe.',
+      'error.server_update_required': 'The sync server is too old to sync newer fields such as times and completion. Update and redeploy the server first; your local data is safe.',
       'error.task_not_found': 'This task no longer exists.',
       'error.conflict_unresolved': 'This task still has a sync conflict. Resolve it first.',
       'error.host_unreachable': 'Cannot reach the local DSH service. Check that the app is still running.',
@@ -412,6 +458,7 @@ window.__ModuleLoader__.load({
     const ERROR_CODES = new Set([
       'title_required', 'title_too_long', 'title_invalid_characters', 'invalid_task', 'invalid_date',
       'invalid_time', 'time_order',
+      'invalid_completion',
       'date_order', 'invalid_color', 'invalid_server_url', 'insecure_server_url', 'invalid_token', 'unauthorized',
       'network_error', 'timeout', 'rate_limited', 'invalid_response', 'cursor_ahead', 'server_error',
       'task_not_found', 'conflict_unresolved', 'host_unreachable', 'request_failed',
@@ -736,6 +783,79 @@ window.__ModuleLoader__.load({
       return { startTime: '00:00', endTime: '23:00' };
     }
 
+    const DUE_SOON_MS = 30 * 60 * 1000;
+
+    function taskUrgency(task, nowMs) {
+      if (task.completedAt) return 'completed';
+      const timeline = taskTimeline(task);
+      const phase = timeline.phase(nowMs);
+      if (phase === 'ended') return 'overdue';
+      if (phase === 'upcoming' && timeline.start - nowMs <= DUE_SOON_MS) return 'starting-soon';
+      if (phase === 'ongoing' && timeline.end - nowMs <= DUE_SOON_MS) return 'due-soon';
+      return phase;
+    }
+
+    /** Unfinished urgent work first, then nearest deadline; explicitly completed work stays last. */
+    function smartSortTasks(tasks, nowMs) {
+      const group = task => {
+        if (task.completedAt) return 3;
+        const phase = taskTimeline(task).phase(nowMs);
+        return phase === 'ended' ? 0 : phase === 'ongoing' ? 1 : 2;
+      };
+      return [...tasks].sort((left, right) => {
+        const leftGroup = group(left);
+        const rightGroup = group(right);
+        if (leftGroup !== rightGroup) return leftGroup - rightGroup;
+        if (leftGroup === 3) return (right.completedAt ?? '').localeCompare(left.completedAt ?? '')
+          || left.startDate.localeCompare(right.startDate) || left.id.localeCompare(right.id);
+        const leftTimeline = taskTimeline(left);
+        const rightTimeline = taskTimeline(right);
+        return leftTimeline.end - rightTimeline.end
+          || leftTimeline.start - rightTimeline.start
+          || left.createdAt.localeCompare(right.createdAt)
+          || left.id.localeCompare(right.id);
+      });
+    }
+
+    /**
+     * One-click ranges for the add form and inline editor. "Now" means the current local minute;
+     * +1h/+2h are relative to the draft's start, and "End today" always targets today at 23:00.
+     */
+    function applyQuickTimePreset(current, preset, now = new Date()) {
+      const today = dateString(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const startDate = /^\d{4}-\d{2}-\d{2}$/.test(current.startDate || '') ? current.startDate : today;
+      const startTime = isValidClockTime(current.startTime) ? current.startTime : '00:00';
+      if (preset === 'now') {
+        const startMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0).getTime();
+        const end = new Date(startMs + 60 * 60 * 1000);
+        return {
+          ...current, allDay: false,
+          startDate: today, startTime: pad2(now.getHours()) + ':' + pad2(now.getMinutes()),
+          endDate: dateString(end.getFullYear(), end.getMonth() + 1, end.getDate()),
+          endTime: pad2(end.getHours()) + ':' + pad2(end.getMinutes()),
+        };
+      }
+      if (preset === 'plus1' || preset === 'plus2') {
+        const startMs = localDateTimeMs(startDate, startTime);
+        const end = new Date(startMs + (preset === 'plus1' ? 60 : 120) * 60 * 1000);
+        return {
+          ...current, allDay: false, startDate, startTime,
+          endDate: dateString(end.getFullYear(), end.getMonth() + 1, end.getDate()),
+          endTime: pad2(end.getHours()) + ':' + pad2(end.getMinutes()),
+        };
+      }
+      if (preset === 'todayEnd') {
+        const impossibleStart = startDate > today || (startDate === today && startTime >= '23:00');
+        return {
+          ...current, allDay: false,
+          startDate: impossibleStart ? today : startDate,
+          startTime: impossibleStart ? '00:00' : startTime,
+          endDate: today, endTime: '23:00',
+        };
+      }
+      return current;
+    }
+
     /** Compact, localized duration from whole seconds. Units larger than the precision are omitted only when zero. */
     function formatDurationSeconds(totalSeconds, activeLocale, t) {
       const seconds = Math.max(0, Math.floor(totalSeconds));
@@ -886,9 +1006,14 @@ window.__ModuleLoader__.load({
     function TaskTiming({ task, nowMs, activeLocale, t }) {
       const timeline = taskTimeline(task);
       const phase = timeline.phase(nowMs);
-      const progress = timeline.progress(nowMs);
+      const urgency = taskUrgency(task, nowMs);
+      const progress = urgency === 'completed' || urgency === 'overdue' ? 100 : timeline.progress(nowMs);
       const items = [];
-      if (phase === 'upcoming') {
+      if (urgency === 'completed') {
+        items.push({ key: 'completed', text: t('timing.completedAt', { time: formatFullTimestamp(task.completedAt, activeLocale) }) });
+      } else if (urgency === 'overdue') {
+        items.push({ key: 'overdue', text: t('timing.overdueFor', { duration: formatElapsedMs(nowMs - timeline.end, activeLocale, t) }) });
+      } else if (phase === 'upcoming') {
         items.push({ key: 'start', text: t('timing.startsIn', { duration: formatRemainingMs(timeline.start - nowMs, activeLocale, t) }) });
         items.push({ key: 'end', text: t('timing.endsIn', { duration: formatRemainingMs(timeline.end - nowMs, activeLocale, t) }) });
       } else if (phase === 'ongoing') {
@@ -898,13 +1023,19 @@ window.__ModuleLoader__.load({
         items.push({ key: 'end', text: t('timing.endedAgo', { duration: formatElapsedMs(nowMs - timeline.end, activeLocale, t) }) });
       }
       items.push({ key: 'duration', text: t('timing.duration', { duration: formatDurationSeconds(timeline.duration / 1000, activeLocale, t) }) });
+      const statusKey = urgency === 'overdue' ? 'overdue'
+        : urgency === 'completed' ? 'completed'
+          : urgency === 'starting-soon' ? 'startingSoon'
+            : urgency === 'due-soon' ? 'endingSoon' : phase;
+      const stateIcon = urgency === 'completed' ? icon('check', 12, 2.2) : urgency === 'overdue' ? icon('alert', 12) : icon('clock', 12);
       return h('span', {
-        className: 'dsn-task-timing is-' + phase, 'aria-live': 'off',
+        className: 'dsn-task-timing is-' + urgency, 'aria-live': 'off',
       },
         h('span', { className: 'dsn-timing-head' },
-          h('span', { className: 'dsn-timing-state' }, icon('clock', 12), t('timing.' + phase)),
-          phase === 'ongoing' ? h('span', { className: 'dsn-timing-percent' }, t('timing.progress', { percent: progress })) : null,
+          h('span', { className: 'dsn-timing-state' }, stateIcon, t('timing.' + statusKey)),
+          (phase === 'ongoing' && urgency !== 'completed' && urgency !== 'overdue') ? h('span', { className: 'dsn-timing-percent' }, t('timing.progress', { percent: progress })) : null,
           !timeline.timed ? h('span', { className: 'dsn-timing-allday' }, t('task.allDay')) : null,
+          (urgency === 'starting-soon' || urgency === 'due-soon') ? h('span', { className: 'dsn-timing-alert' }, t('timing.within30')) : null,
         ),
         h('span', { className: 'dsn-timing-details' },
           items.map(item => h('span', { className: 'dsn-timing-item', key: item.key }, item.text)),
@@ -944,7 +1075,8 @@ window.__ModuleLoader__.load({
       const [selectedDate, setSelectedDate] = useState(today);
       const [viewMonth, setViewMonth] = useState(() => firstOfMonth(today));
       const [taskView, setTaskView] = useState('day');
-      const [allSort, setAllSort] = useState('start');
+      const [allSort, setAllSort] = useState('smart');
+      const [showCompleted, setShowCompleted] = useState(false);
       const [form, setForm] = useState(() => ({
         title: '', startDate: today, endDate: today, allDay: false, ...defaultTaskTimes(today),
       }));
@@ -964,6 +1096,7 @@ window.__ModuleLoader__.load({
       const [conflictBusy, setConflictBusy] = useState(null);
       const [colorPickerTaskId, setColorPickerTaskId] = useState(null);
       const [colorBusy, setColorBusy] = useState(false);
+      const [completionBusyId, setCompletionBusyId] = useState(null);
       const [customHsl, setCustomHsl] = useState(DEFAULT_CUSTOM_HSL);
       const [editingTaskId, setEditingTaskId] = useState(null);
       const [editDraft, setEditDraft] = useState({ title: '', startDate: '', endDate: '', startTime: '09:00', endTime: '10:00', allDay: true });
@@ -1243,17 +1376,28 @@ window.__ModuleLoader__.load({
         [weeks, tasks, selectedDate],
       );
       const dayTasks = useMemo(
-        () => tasks.filter(task => task.startDate <= selectedDate && task.endDate >= selectedDate),
-        [tasks, selectedDate],
+        () => smartSortTasks(tasks.filter(task => task.startDate <= selectedDate && task.endDate >= selectedDate), nowMs),
+        [tasks, selectedDate, nowMs],
       );
       const allTasks = useMemo(() => {
-        if (allSort === 'start') return tasks;
-        return [...tasks].sort((left, right) => (left.endDate + ' ' + (left.endTime ?? '23:59')).localeCompare(right.endDate + ' ' + (right.endTime ?? '23:59'))
+        if (allSort === 'smart') return smartSortTasks(tasks, nowMs);
+        const completionOrder = (left, right) => Number(Boolean(left.completedAt)) - Number(Boolean(right.completedAt));
+        if (allSort === 'start') return [...tasks].sort((left, right) => completionOrder(left, right)
+          || left.startDate.localeCompare(right.startDate)
+          || (left.startTime ?? '').localeCompare(right.startTime ?? '')
+          || left.createdAt.localeCompare(right.createdAt)
+          || left.id.localeCompare(right.id));
+        return [...tasks].sort((left, right) => completionOrder(left, right)
+          || (left.endDate + ' ' + (left.endTime ?? '23:59')).localeCompare(right.endDate + ' ' + (right.endTime ?? '23:59'))
           || left.startDate.localeCompare(right.startDate)
           || left.createdAt.localeCompare(right.createdAt)
           || left.id.localeCompare(right.id));
-      }, [tasks, allSort]);
+      }, [tasks, allSort, nowMs]);
       const displayTasks = taskView === 'day' ? dayTasks : allTasks;
+      const completedCount = displayTasks.filter(task => Boolean(task.completedAt)).length;
+      const visibleTasks = showCompleted ? displayTasks : displayTasks.filter(task => !task.completedAt);
+      const overdueCount = tasks.filter(task => taskUrgency(task, nowMs) === 'overdue').length;
+      const dueSoonCount = tasks.filter(task => ['starting-soon', 'due-soon'].includes(taskUrgency(task, nowMs))).length;
 
       // Centering on the selected day is the preferred look, but never at the cost of hiding a
       // title that would fit across more of its bar. Measure real rendered text and, only when
@@ -1530,6 +1674,26 @@ window.__ModuleLoader__.load({
         setColorBusy(false);
         closeColorPicker(taskId);
         notify('success', t('toast.colorUpdated'));
+        if (next.sync.configured) void syncNow().catch(() => {});
+      }
+
+      async function handleToggleCompletion(task) {
+        if (completionBusyId !== null || task.hasConflict) return;
+        setCompletionBusyId(task.id);
+        let next;
+        try {
+          next = await apiRequest('/tasks/' + encodeURIComponent(task.id) + '/completion', {
+            method: 'POST', body: { completed: !task.completedAt },
+          });
+        } catch (error) {
+          setCompletionBusyId(null);
+          notify('error', errorText(error instanceof UiError ? error.code : 'request_failed', tz));
+          return;
+        }
+        const updated = next.tasks.find(item => item.id === task.id);
+        setState(next);
+        setCompletionBusyId(null);
+        notify('success', t(updated && updated.completedAt ? 'toast.completed' : 'toast.reopened'));
         if (next.sync.configured) void syncNow().catch(() => {});
       }
 
@@ -2085,6 +2249,7 @@ window.__ModuleLoader__.load({
                           const toneClass = taskColorClass(segment.task);
                           const classes = ['dsn-event-bar'];
                           if (toneClass) classes.push(toneClass);
+                          if (segment.task.completedAt) classes.push('is-completed');
                           if (segment.continuesLeft) classes.push('is-continued-left');
                           if (segment.continuesRight) classes.push('is-continued-right');
                           if (segment.span === 1) classes.push('is-compact');
@@ -2167,6 +2332,10 @@ window.__ModuleLoader__.load({
                   ),
                   h('span', { className: 'dsn-count-pill' }, tz('day.count', { count: displayTasks.length })),
                 ),
+                (overdueCount > 0 || dueSoonCount > 0) ? h('div', { className: 'dsn-attention', role: 'status' },
+                  overdueCount > 0 ? h('span', { className: 'dsn-attention-pill is-overdue' }, icon('alert', 12), tz('attention.overdue', { count: overdueCount })) : null,
+                  dueSoonCount > 0 ? h('span', { className: 'dsn-attention-pill is-soon' }, icon('clock', 12), tz('attention.soon', { count: dueSoonCount })) : null,
+                ) : null,
 
                 h('div', { className: 'dsn-task-panel', key: taskView, id: 'dsn-task-panel', role: 'tabpanel', 'aria-labelledby': 'dsn-tab-' + taskView },
                 taskView === 'day' ? h('form', { className: 'dsn-add', onSubmit: handleAdd, noValidate: true },
@@ -2230,6 +2399,16 @@ window.__ModuleLoader__.load({
                       ),
                     ),
                   ),
+                  h('div', { className: 'dsn-quick-times', role: 'group', 'aria-label': tz('quick.label') },
+                    h('span', { className: 'dsn-quick-label' }, tz('quick.label')),
+                    ['now', 'plus1', 'plus2', 'todayEnd'].map(preset => h('button', {
+                      key: preset, type: 'button', className: 'dsn-quick-btn', disabled: submitting,
+                      onClick: () => {
+                        setForm(current => applyQuickTimePreset(current, preset));
+                        if (formErrorField === 'times' && formError) clearFormIssue();
+                      },
+                    }, tz('quick.' + preset))),
+                  ),
                   h('div', { className: 'dsn-add-options' },
                     h('label', { className: 'dsn-check-row dsn-allday-check' },
                       h('input', {
@@ -2248,6 +2427,10 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'dsn-all-hint' }, icon('list', 14), h('span', null, tz('all.sortLabel'))),
                   h('div', { className: 'dsn-sort-switch', role: 'group', 'aria-label': tz('sort.aria') },
                     h('button', {
+                      type: 'button', className: 'dsn-sort-btn', 'aria-pressed': allSort === 'smart',
+                      onClick: () => setAllSort('smart'),
+                    }, tz('sort.smart')),
+                    h('button', {
                       type: 'button', className: 'dsn-sort-btn', 'aria-pressed': allSort === 'start',
                       onClick: () => setAllSort('start'),
                     }, tz('sort.start')),
@@ -2264,10 +2447,11 @@ window.__ModuleLoader__.load({
                       h('h3', null, tz(taskView === 'day' ? 'day.emptyTitle' : 'all.emptyTitle')),
                       h('p', null, tz(taskView === 'day' ? 'day.emptyBody' : 'all.emptyBody')),
                     )
-                  : h('ul', { className: 'dsn-task-list', key: taskView + '-' + allSort },
-                      displayTasks.map(task => {
+                  : h('ul', { className: 'dsn-task-list' + (completedCount > 0 ? ' has-completed-toggle' : ''), key: taskView + '-' + allSort },
+                      visibleTasks.map(task => {
                         const open = colorPickerTaskId === task.id;
                         const editing = editingTaskId === task.id;
+                        const urgency = taskUrgency(task, nowMs);
                         const toneClass = taskColorClass(task);
                         const selectedColor = task.color ?? null;
                         const customSelected = isCustomColor(selectedColor);
@@ -2275,7 +2459,7 @@ window.__ModuleLoader__.load({
                         const hueRadians = customHsl.h * Math.PI / 180;
                         return h('li', {
                           key: task.id,
-                          className: 'dsn-task' + (toneClass ? ' ' + toneClass : '') + (task.hasConflict ? ' has-conflict' : '') + (open ? ' has-color-menu' : ''),
+                          className: 'dsn-task is-' + urgency + (toneClass ? ' ' + toneClass : '') + (task.hasConflict ? ' has-conflict' : '') + (open ? ' has-color-menu' : ''),
                           style: taskColorStyle(task),
                         },
                           h('div', { className: 'dsn-task-main' },
@@ -2368,6 +2552,13 @@ window.__ModuleLoader__.load({
                               ) : null,
                             ),
                             h('button', {
+                              type: 'button', className: 'dsn-task-check' + (task.completedAt ? ' is-done' : ''),
+                              'aria-pressed': Boolean(task.completedAt), 'aria-label': tz(task.completedAt ? 'task.reopen' : 'task.complete', { title: task.title }),
+                              title: task.hasConflict ? tz('task.completeBlocked') : tz(task.completedAt ? 'task.reopen' : 'task.complete', { title: task.title }),
+                              disabled: task.hasConflict || completionBusyId === task.id,
+                              onClick: () => handleToggleCompletion(task),
+                            }, completionBusyId === task.id ? h(Spinner) : (task.completedAt ? icon('check', 14, 2.4) : null)),
+                            h('button', {
                               type: 'button', className: 'dsn-task-select', 'data-task-id': task.id,
                               'aria-expanded': editing, 'aria-label': tz('task.editAria', { title: task.title }),
                               title: tz('task.editAria', { title: task.title }),
@@ -2445,6 +2636,16 @@ window.__ModuleLoader__.load({
                                 ),
                               ),
                             ),
+                            h('div', { className: 'dsn-quick-times', role: 'group', 'aria-label': tz('quick.label') },
+                              h('span', { className: 'dsn-quick-label' }, tz('quick.label')),
+                              ['now', 'plus1', 'plus2', 'todayEnd'].map(preset => h('button', {
+                                key: preset, type: 'button', className: 'dsn-quick-btn', disabled: editSaving,
+                                onClick: () => {
+                                  setEditDraft(current => applyQuickTimePreset(current, preset));
+                                  if (editError) setEditError(null);
+                                },
+                              }, tz('quick.' + preset))),
+                            ),
                             h('label', { className: 'dsn-check-row dsn-edit-allday' },
                               h('input', {
                                 type: 'checkbox', checked: editDraft.allDay, disabled: editSaving,
@@ -2463,6 +2664,12 @@ window.__ModuleLoader__.load({
                           ) : null,
                         );
                       }),
+                      completedCount > 0 ? h('li', { key: 'completed-toggle', className: 'dsn-completed-row' },
+                        h('button', {
+                          type: 'button', className: 'dsn-completed-toggle', 'aria-expanded': showCompleted,
+                          onClick: () => setShowCompleted(current => !current),
+                        }, icon('chevronRight', 15), h('span', null, tz(showCompleted ? 'completed.shown' : 'completed.hidden', { count: completedCount }))),
+                      ) : null,
                     ),
                 ),
               ),
@@ -2943,6 +3150,11 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-datetime-controls .dsn-time-input { flex: none; width: 100%; padding-inline: 9px; }
 .dsn-add-row > .dsn-date-separator { align-self: center; height: auto; margin-top: 16px; }
 .dsn-add-options { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dsn-quick-times { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.dsn-quick-label { margin-right: 1px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; }
+.dsn-quick-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; cursor: pointer; transition: border-color .15s ease, color .15s ease, background-color .15s ease; }
+.dsn-quick-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, var(--dsw-alias-border-l1)); color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, var(--dsw-alias-bg-layer-1)); }
+.dsn-quick-btn:disabled { opacity: .55; cursor: default; }
 .dsn-allday-check { flex: none; padding-inline: 2px; color: var(--dsw-alias-label-secondary); }
 .dsn-date-input[aria-invalid='true'] { border-color: var(--dsw-alias-state-error-primary); }
 .dsn-date-input {
@@ -2982,6 +3194,11 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
   transition: border-color .15s ease, background-color .15s ease;
 }
 .dsn-task:hover { border-color: var(--dsw-alias-border-l2); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 3%, var(--dsw-alias-bg-base)); }
+.dsn-task.is-overdue { border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 38%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 3.5%, var(--dsw-alias-bg-base)); }
+.dsn-task.is-due-soon, .dsn-task.is-starting-soon { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 38%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 3.5%, var(--dsw-alias-bg-base)); }
+.dsn-task.is-completed { background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 45%, var(--dsw-alias-bg-base)); }
+.dsn-task.is-completed .dsn-task-title { color: var(--dsw-alias-label-secondary); text-decoration: line-through; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.dsn-task.is-completed .dsn-task-edit-hint { display: none; }
 .dsn-task.has-conflict { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, var(--dsw-alias-border-l1)); }
 .dsn-task.has-color-menu { z-index: 6; }
 .dsn-task-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
@@ -3159,10 +3376,14 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-task-timing { display: flex; flex-direction: column; gap: 6px; margin-top: 5px; --dsn-status: var(--dsw-alias-brand-primary); }
 .dsn-task-timing.is-ongoing { --dsn-status: var(--dsw-alias-state-success-primary); }
 .dsn-task-timing.is-ended { --dsn-status: var(--dsw-alias-label-secondary); }
+.dsn-task-timing.is-starting-soon, .dsn-task-timing.is-due-soon { --dsn-status: var(--dsw-alias-state-warn-primary); }
+.dsn-task-timing.is-overdue { --dsn-status: var(--dsw-alias-state-error-primary); }
+.dsn-task-timing.is-completed { --dsn-status: var(--dsw-alias-state-success-primary); }
 .dsn-timing-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; }
 .dsn-timing-state { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px 1px 6px; border-radius: 999px; color: var(--dsn-status); background: color-mix(in srgb, var(--dsn-status) 12%, transparent); font-size: 10px; line-height: 17px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
 .dsn-timing-percent { font-size: 10px; line-height: 17px; color: var(--dsn-status); font-weight: 600; font-variant-numeric: tabular-nums; }
 .dsn-timing-allday { padding: 1px 6px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 17px; font-weight: 500; white-space: nowrap; }
+.dsn-timing-alert { padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, transparent); color: var(--dsw-alias-state-warn-primary); font-size: 10px; line-height: 17px; font-weight: 600; white-space: nowrap; }
 .dsn-timing-details { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; font-size: 11px; line-height: 17px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
 .dsn-timing-item { display: inline-flex; align-items: center; white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4.5%, transparent); }
 .dsn-timing-item:first-child { color: var(--dsw-alias-label-primary); font-weight: 500; }
@@ -3171,11 +3392,29 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-timing-fill { display: block; height: 100%; border-radius: inherit; background: var(--dsn-status); transition: width .5s ease; }
 .dsn-task-timing.is-upcoming .dsn-timing-fill { background: var(--dsw-alias-state-idle-primary); }
 .dsn-task-timing.is-ended .dsn-timing-fill { opacity: .5; }
+.dsn-task-timing.is-overdue .dsn-timing-item:first-child { color: var(--dsw-alias-state-error-primary); }
+.dsn-task-timing.is-completed .dsn-timing-item:first-child { color: var(--dsw-alias-state-success-primary); }
 .dsn-edit-allday { padding-left: 2px; color: var(--dsw-alias-label-secondary); }
+.dsn-completed-row { list-style: none; }
+.dsn-completed-toggle { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 32px; padding: 4px 10px; border: 1px dashed var(--dsw-alias-border-l1); border-radius: 9px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 18px; cursor: pointer; transition: border-color .15s ease, color .15s ease, background-color .15s ease; }
+.dsn-completed-toggle:hover { border-color: var(--dsw-alias-border-l2); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
+.dsn-completed-toggle > svg { transition: transform .15s ease; }
+.dsn-completed-toggle[aria-expanded='true'] > svg { transform: rotate(90deg); }
+.dsn-attention { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: -5px 0 13px; }
+.dsn-attention-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.dsn-attention-pill.is-overdue { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent); }
+.dsn-attention-pill.is-soon { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, transparent); }
+.dsn-event-bar.is-completed { opacity: .52; filter: saturate(.65); }
+.dsn-event-bar.is-completed .dsn-event-label-text { text-decoration: line-through; }
 .dsn-task-warning { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 15%, transparent); color: var(--dsw-alias-label-primary); font-weight: 500; }
 .dsn-task-edit-hint { display: inline-flex; align-items: center; gap: 2px; margin-left: 3px; color: var(--dsw-alias-label-secondary); opacity: .74; white-space: nowrap; transition: opacity .15s ease, color .15s ease; }
 .dsn-task-select:hover .dsn-task-edit-hint, .dsn-task-select:focus-visible .dsn-task-edit-hint { opacity: 1; color: var(--dsw-alias-label-primary); }
 .dsn-task-delete { width: 30px; height: 30px; margin: -1px -2px 0 0; flex: none; }
+.dsn-task-check { display: grid; place-items: center; flex: none; width: 27px; height: 27px; margin-top: 0; padding: 0; border: 1.5px solid color-mix(in srgb, var(--dsw-alias-label-secondary) 48%, var(--dsw-alias-border-l1)); border-radius: 50%; color: var(--dsw-alias-bg-base); background: transparent; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+.dsn-task-check:hover:not(:disabled) { border-color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); }
+.dsn-task-check.is-done { border-color: var(--dsw-alias-state-success-primary); background: var(--dsw-alias-state-success-primary); color: #fff; }
+.dsn-task-check.is-done:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 86%, #000); }
+.dsn-task-check:disabled { cursor: not-allowed; opacity: .6; }
 .dsn-task-delete:hover:not(:disabled) { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent); }
 .dsn-task-editor { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 11px; border-radius: 11px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); animation: dsn-editor-in 170ms ease-out both; }
 @keyframes dsn-editor-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -3308,7 +3547,7 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 @media (prefers-reduced-motion: reduce) {
   .dsn-toast { animation: none; }
   .dsn-timing-fill { transition: none; }
-  .dsn-week, .dsn-event-bar, .dsn-event-label, .dsn-selection-frame, .dsn-day-number, .dsn-color-swatch, .dsn-task-editor, .dsn-view-tab, .dsn-view-tab-count, .dsn-sort-btn { transition: none !important; animation: none !important; }
+  .dsn-week, .dsn-event-bar, .dsn-event-label, .dsn-selection-frame, .dsn-day-number, .dsn-color-swatch, .dsn-task-editor, .dsn-view-tab, .dsn-view-tab-count, .dsn-sort-btn, .dsn-quick-btn, .dsn-task-check, .dsn-completed-toggle, .dsn-completed-toggle > svg { transition: none !important; animation: none !important; }
   .dsn-task-panel { animation: none !important; }
   .dsn-event-bar.is-masked { transform: none; }
 }

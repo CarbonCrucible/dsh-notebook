@@ -160,6 +160,14 @@ function createHandler(service) {
           sendJson(res, 200, { ok: true, state });
           return;
         }
+        const completionMatch = /^\/tasks\/([^/]+)\/completion$/.exec(suffix);
+        if (completionMatch) {
+          const input = await readJson(req);
+          const taskId = decodeURIComponent(completionMatch[1]);
+          const state = await service.setTaskCompletion(taskId, input.completed);
+          sendJson(res, 200, { ok: true, state });
+          return;
+        }
         const conflictMatch = /^\/conflicts\/([^/]+)\/resolve$/.exec(suffix);
         if (conflictMatch) {
           const input = await readJson(req);
@@ -181,7 +189,7 @@ function createHandler(service) {
         }
       }
 
-      if (suffix === '/state' || suffix === '/tasks' || suffix === '/settings' || suffix === '/sync' || /^\/conflicts\/.+\/resolve$/.test(suffix) || /^\/tasks\/.+\/(color|edit)$/.test(suffix)) {
+      if (suffix === '/state' || suffix === '/tasks' || suffix === '/settings' || suffix === '/sync' || /^\/conflicts\/.+\/resolve$/.test(suffix) || /^\/tasks\/.+\/(color|edit|completion)$/.test(suffix)) {
         throw new HttpError(405, 'method_not_allowed');
       }
       throw new HttpError(404, 'not_found');

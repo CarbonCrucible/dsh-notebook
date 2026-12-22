@@ -392,7 +392,7 @@ test('managed SSH tunnel opens before a sync, closes after success or network fa
   assert.equal(state.sync.configured, true);
   assert.equal(state.sync.transport, 'ssh-tunnel');
   state = await device.service.syncNow();
-  assert.deepEqual(events, ['open', 'fetch', 'close']);
+  assert.deepEqual(events, ['open', 'fetch', 'fetch', 'close']);
   assert.equal(opened[0].target, 'ubuntu@example.test');
   assert.equal(opened[0].sshPort, 2222);
   assert.equal(opened[0].identityFile, 'C:/keys/id_test');
@@ -405,7 +405,7 @@ test('managed SSH tunnel opens before a sync, closes after success or network fa
   state = await device.service.addTask({ title: '下载到第二台', startDate: '2026-12-21', endDate: '2026-12-21' });
   events.length = 0;
   state = await device.service.syncNow();
-  assert.deepEqual(events, ['open', 'fetch', 'close']);
+  assert.deepEqual(events, ['open', 'fetch', 'fetch', 'close']);
   assert.equal(state.sync.lastSummary.uploaded, 1);
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM tasks').get().count, 2);
 
@@ -507,6 +507,62 @@ test('an older protocol server is refused before timed operations are sent and l
   device.service.dispose();
 });
 
+test('completion toggles independently, survives reopen sync and rejects invalid or conflicting updates', async t => {
+  const { db, running } = await setupServer(t);
+  const tokenA = issueToken(db, { name: 'Completion A' }).token;
+  const tokenB = issueToken(db, { name: 'Completion B' }).token;
+  const a = await makeDevice(t, { serverUrl: running.url, token: tokenA });
+  const b = await makeDevice(t, { serverUrl: running.url, token: tokenB });
+  let state = await a.service.addTask({ title: '要完成的任务', startDate: '2026-12-22', endDate: '2026-12-22', startTime: '00:00', endTime: '23:00' });
+  const id = state.tasks[0].id;
+  assert.equal(state.tasks[0].completedAt, null);
+  await assert.rejects(() => a.service.setTaskCompletion(id, 'yes'), error => error.code === 'invalid_completion');
+  await assert.rejects(() => a.service.setTaskCompletion('missing-task', true), error => error.code === 'task_not_found');
+  state = await a.service.setTaskCompletion(id, true);
+  const completedAt = state.tasks[0].completedAt;
+  assert.equal(typeof completedAt, 'string');
+  assert.equal(state.tasks[0].completedAt, completedAt);
+  const versionAfterDone = a.store.read().tasks[id].version;
+  state = await a.service.setTaskCompletion(id, true);
+  assert.equal(state.tasks[0].completedAt, completedAt);
+  state = await a.service.syncNow();
+  assert.equal(state.sync.lastSyncError, null);
+  assert.equal(db.prepare('SELECT completed_at FROM tasks WHERE id = ?').get(id).completed_at, completedAt);
+  assert.equal(versionAfterDone, 0);
+  state = await b.service.syncNow();
+  assert.equal(state.tasks[0].completedAt, completedAt);
+  assert.equal(state.tasks[0].startTime, '00:00');
+  state = await b.service.setTaskCompletion(id, false);
+  assert.equal(state.tasks[0].completedAt, null);
+  assert.equal(state.tasks[0].startTime, '00:00');
+  state = await b.service.syncNow();
+  state = await a.service.syncNow();
+  assert.equal(state.tasks[0].completedAt, null);
+  a.service.dispose();
+  b.service.dispose();
+});
+
+test('a protocol 2 server is rejected before an explicit completion is sent', async t => {
+  const calls = [];
+  const device = await makeDevice(t, {
+    token: 'nbd_unused_but_long_enough_token_value',
+    fetchImpl: async url => {
+      calls.push(String(url));
+      return new Response(JSON.stringify({ ok: true, service: 'dsh-notebook-sync', protocol: 2 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+  await device.service.updateSettings({ serverUrl: 'http://127.0.0.1:18080' });
+  const added = await device.service.addTask({ title: '旧服务器不懂完成状态', startDate: '2026-12-22', endDate: '2026-12-22' });
+  await device.service.setTaskCompletion(added.tasks[0].id, true);
+  const state = await device.service.syncNow();
+  assert.equal(state.sync.lastSyncError.code, 'server_update_required');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0], 'http://127.0.0.1:18080/healthz');
+  assert.equal(typeof state.tasks[0].completedAt, 'string');
+  assert.equal(state.sync.pendingCount, 1);
+  device.service.dispose();
+});
+
 test('offline adds and deletes remain durable, retry with backoff state and converge after reconnect', async t => {
   const { db, running } = await setupServer(t);
   const tokenA = issueToken(db, { name: 'A' }).token;
@@ -554,7 +610,7 @@ test('a committed response lost in transit is retried with the same opId and nev
   let dropped = false;
   const dropOnceFetch = async (url, init) => {
     const response = await fetch(url, init);
-    if (!dropped) {
+    if (!dropped && String(url).includes(SYNC_PATH)) {
       dropped = true;
       throw new TypeError('connection reset after server commit');
     }

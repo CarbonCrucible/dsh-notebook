@@ -2,7 +2,7 @@
  * Shared wire contract for the notebook plugin and its sync service.
  * Pure JavaScript, no Node or DOM dependencies.
  */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 export const API_PREFIX = '/api/dsh-notebook';
 export const SYNC_PATH = '/notebook/v1/sync';
 export const HEALTH_PATH = '/healthz';
@@ -160,6 +160,7 @@ export function isServerTask(value) {
     && isValidDateString(value.endDate)
     && value.startDate <= value.endDate
     && areValidTaskTimes(value.startTime, value.endTime, value.startDate, value.endDate)
+    && (value.completedAt === undefined || value.completedAt === null || isIsoTimestamp(value.completedAt))
     && isIsoTimestamp(value.createdAt)
     && isIsoTimestamp(value.updatedAt)
     && (value.deletedAt === null || isIsoTimestamp(value.deletedAt))

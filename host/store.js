@@ -66,6 +66,8 @@ function assertLoadedDocument(doc) {
     if (!areValidTaskTimes(task.startTime, task.endTime, task.startDate, task.endDate)) {
       throw new Error('local task time is invalid');
     }
+    if (task.completedAt === undefined) task.completedAt = null;
+    if (task.completedAt !== null && typeof task.completedAt !== 'string') throw new Error('local task completion is invalid');
     if (task.deletedAt !== null && typeof task.deletedAt !== 'string') throw new Error('local tombstone is invalid');
     if (!Number.isInteger(task.version) || task.version < 0) throw new Error('local task version is invalid');
     if (typeof task.dirty !== 'boolean') throw new Error('local task dirty flag is invalid');

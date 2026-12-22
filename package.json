@@ -1,7 +1,7 @@
 {
   "name": "@local/dsh-notebook",
-  "version": "0.2.1",
-  "private": false,
+  "version": "0.2.3",
+  "private": true,
   "description": "A local-first calendar notebook for DeepSeek Harness with sidebar navigation, an independent main view, and private-server sync.",
   "type": "module",
   "exports": {
@@ -15,6 +15,7 @@
     "client",
     "shared",
     "locale",
+    "docs",
     "cordis.patch.yml",
     "icon.svg",
     "README.md"

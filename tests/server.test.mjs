@@ -55,7 +55,7 @@ test('health is public; sync requires a valid, non-revoked bearer token', async 
   const { db, running } = await setup(t);
   const health = await fetch(`${running.url}${HEALTH_PATH}`);
   assert.equal(health.status, 200);
-  assert.deepEqual(await health.json(), { ok: true, service: 'dsh-notebook-sync', protocol: 2 });
+  assert.deepEqual(await health.json(), { ok: true, service: 'dsh-notebook-sync', protocol: 3 });
 
   const noAuth = await sync(running.url, null, { cursor: 0, operations: [] });
   assert.equal(noAuth.status, 401);
@@ -235,6 +235,7 @@ test('an existing version-1 SQLite task table gains the nullable color column wi
     assert.equal(columns.includes('auto_tone'), true);
     assert.equal(columns.includes('start_time'), true);
     assert.equal(columns.includes('end_time'), true);
+    assert.equal(columns.includes('completed_at'), true);
     const row = getTaskRow(migrated, 'nb_personal', TASK_A);
     const task = mapTaskRow(row);
     assert.equal(task.title, '升级前的跨天事项');
@@ -243,6 +244,7 @@ test('an existing version-1 SQLite task table gains the nullable color column wi
     assert.equal(task.autoTone, null);
     assert.equal(task.startTime, null);
     assert.equal(task.endTime, null);
+    assert.equal(task.completedAt, null);
   } finally {
     migrated.close();
   }
@@ -297,6 +299,34 @@ test('timed tasks round-trip start/end HH:mm, reject invalid pairs and can retur
     });
     assert.equal(invalid.status, 400, `times ${JSON.stringify(times)} must be rejected`);
   }
+});
+
+test('explicit completion is independent of the clock and syncs as a nullable timestamp', async t => {
+  const { db, running } = await setup(t);
+  const a = issueToken(db, { name: 'Done A' });
+  const b = issueToken(db, { name: 'Done B' });
+  const completedAt = '2026-12-22T14:30:00.000Z';
+  const done = await sync(running.url, a.token, {
+    cursor: 0,
+    operations: [putOp('op-done-create1', TASK_A, 0, { completedAt })],
+  });
+  assert.equal(done.status, 200);
+  assert.equal(done.body.changes[0].completedAt, completedAt);
+  assert.equal(done.body.changes[0].endDate, '2026-12-21');
+  assert.equal(db.prepare('SELECT completed_at FROM tasks WHERE id = ?').get(TASK_A).completed_at, completedAt);
+  const pulled = await sync(running.url, b.token, { cursor: 0, operations: [] });
+  assert.equal(pulled.body.changes[0].completedAt, completedAt);
+  const reopened = await sync(running.url, b.token, {
+    cursor: 1,
+    operations: [putOp('op-done-reopen1', TASK_A, 1, { completedAt: null })],
+  });
+  assert.equal(reopened.status, 200);
+  assert.equal(reopened.body.changes[0].completedAt, null);
+  const invalid = await sync(running.url, a.token, {
+    cursor: 2,
+    operations: [putOp('op-done-invalid1', TASK_A, 2, { completedAt: 'yesterday' })],
+  });
+  assert.equal(invalid.status, 400);
 });
 
 test('balanced automatic tone metadata round-trips through sync and rejects values outside 0-7', async t => {

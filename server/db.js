@@ -39,6 +39,8 @@ export function openDatabase(dbPath) {
       title TEXT NOT NULL,
       start_date TEXT NOT NULL,
       end_date TEXT NOT NULL,
+      start_time TEXT,
+      end_time TEXT,
       color INTEGER,
       auto_tone INTEGER,
       created_at TEXT NOT NULL,
@@ -65,6 +67,13 @@ export function openDatabase(dbPath) {
   if (!taskColumns.some(column => column.name === 'auto_tone')) {
     // auto_tone remembers the balanced automatic color; older rows fall back to their stable hash.
     db.exec('ALTER TABLE tasks ADD COLUMN auto_tone INTEGER');
+  }
+  if (!taskColumns.some(column => column.name === 'start_time')) {
+    // NULL/NULL means all-day. Existing rows therefore keep their whole-day meaning.
+    db.exec('ALTER TABLE tasks ADD COLUMN start_time TEXT');
+  }
+  if (!taskColumns.some(column => column.name === 'end_time')) {
+    db.exec('ALTER TABLE tasks ADD COLUMN end_time TEXT');
   }
   ensureNotebook(db, DEFAULT_NOTEBOOK_ID, '个人记事簿');
   return db;
@@ -112,6 +121,8 @@ export function mapTaskRow(row) {
     title: row.title,
     startDate: row.start_date,
     endDate: row.end_date,
+    startTime: row.start_time ?? null,
+    endTime: row.end_time ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
@@ -125,7 +136,7 @@ export function mapTaskRow(row) {
 
 export function getTaskRow(db, notebookId, taskId) {
   return db.prepare(`
-    SELECT id, title, start_date, end_date, color, auto_tone, created_at, updated_at, deleted_at, version
+    SELECT id, title, start_date, end_date, start_time, end_time, color, auto_tone, created_at, updated_at, deleted_at, version
     FROM tasks WHERE notebook_id = ? AND id = ?
   `).get(notebookId, taskId);
 }

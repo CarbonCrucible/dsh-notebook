@@ -2,7 +2,7 @@
  * Shared wire contract for the notebook plugin and its sync service.
  * Pure JavaScript, no Node or DOM dependencies.
  */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 export const API_PREFIX = '/api/dsh-notebook';
 export const SYNC_PATH = '/notebook/v1/sync';
 export const HEALTH_PATH = '/healthz';
@@ -20,6 +20,7 @@ export const LIMITS = Object.freeze({
 });
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/;
 const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f]/;
 
@@ -49,6 +50,21 @@ export function isValidDateString(value) {
     && probe.getUTCDate() === day;
 }
 
+/** Validate a local wall-clock time in 24-hour HH:mm form. */
+export function isValidTimeString(value) {
+  return typeof value === 'string' && TIME_RE.test(value);
+}
+
+/** Both fields null/omitted = all-day. A timed task needs both, and end must be after start. */
+export function areValidTaskTimes(startTime, endTime, startDate, endDate) {
+  const hasStart = startTime !== undefined && startTime !== null;
+  const hasEnd = endTime !== undefined && endTime !== null;
+  if (hasStart !== hasEnd) return false;
+  if (!hasStart) return true;
+  if (!isValidTimeString(startTime) || !isValidTimeString(endTime)) return false;
+  return startDate !== endDate || endTime > startTime;
+}
+
 /** @returns {{ok: true, value: string} | {ok: false, code: string}} */
 export function validateTitle(raw) {
   if (typeof raw !== 'string') return { ok: false, code: 'title_required' };
@@ -68,9 +84,15 @@ export function validateTaskFields(input) {
     return { ok: false, code: 'invalid_date' };
   }
   if (input.startDate > input.endDate) return { ok: false, code: 'date_order' };
+  const startTime = input.startTime === undefined ? null : input.startTime;
+  const endTime = input.endTime === undefined ? null : input.endTime;
+  if (!areValidTaskTimes(startTime, endTime, input.startDate, input.endDate)) {
+    const bothTimes = isValidTimeString(startTime) && isValidTimeString(endTime);
+    return { ok: false, code: bothTimes ? 'time_order' : 'invalid_time' };
+  }
   return {
     ok: true,
-    value: { title: title.value, startDate: input.startDate, endDate: input.endDate },
+    value: { title: title.value, startDate: input.startDate, endDate: input.endDate, startTime, endTime },
   };
 }
 
@@ -137,6 +159,7 @@ export function isServerTask(value) {
     && isValidDateString(value.startDate)
     && isValidDateString(value.endDate)
     && value.startDate <= value.endDate
+    && areValidTaskTimes(value.startTime, value.endTime, value.startDate, value.endDate)
     && isIsoTimestamp(value.createdAt)
     && isIsoTimestamp(value.updatedAt)
     && (value.deletedAt === null || isIsoTimestamp(value.deletedAt))
@@ -153,6 +176,8 @@ export function errorMessage(code) {
     case 'title_invalid_characters': return '事项文字里含有不支持的控制字符。';
     case 'invalid_date': return '请填写有效的开始和结束日期。';
     case 'date_order': return '结束日期不能早于开始日期。';
+    case 'invalid_time': return '请填写有效的开始和结束时间（时:分），或选择全天。';
+    case 'time_order': return '同一天内，结束时间必须晚于开始时间。';
     case 'invalid_color': return '请选择自动配色或四种颜色之一。';
     case 'invalid_server_url': return '服务器地址格式不正确。';
     case 'insecure_server_url': return '公网服务器必须使用 HTTPS；只有本机回环地址可以使用 HTTP。';

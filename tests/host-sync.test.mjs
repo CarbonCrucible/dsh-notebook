@@ -450,6 +450,63 @@ test('tunnel startup failure skips network I/O and maps safe SSH error codes; tu
   reopened.service.dispose();
 });
 
+test('timed tasks validate and sync HH:mm to another device while legacy all-day tasks remain null', async t => {
+  const { db, running } = await setupServer(t);
+  const tokenA = issueToken(db, { name: 'Timed host A' }).token;
+  const tokenB = issueToken(db, { name: 'Timed host B' }).token;
+  const a = await makeDevice(t, { serverUrl: running.url, token: tokenA });
+  const b = await makeDevice(t, { serverUrl: running.url, token: tokenB });
+  await a.service.addTask({ title: '旧的全天事项', startDate: '2026-12-22', endDate: '2026-12-22' });
+  await assert.rejects(() => a.service.addTask({ title: '只有开始时间', startDate: '2026-12-22', endDate: '2026-12-22', startTime: '09:00' }), error => error.code === 'invalid_time');
+  await assert.rejects(() => a.service.addTask({ title: '格式不对', startDate: '2026-12-22', endDate: '2026-12-22', startTime: '9:00', endTime: '10:00' }), error => error.code === 'invalid_time');
+  await assert.rejects(() => a.service.addTask({ title: '逆序', startDate: '2026-12-22', endDate: '2026-12-22', startTime: '10:00', endTime: '09:00' }), error => error.code === 'time_order');
+  let state = await a.service.addTask({ title: '分时事项', startDate: '2026-12-22', endDate: '2026-12-22', startTime: '09:05', endTime: '10:30' });
+  const timed = state.tasks.find(task => task.title === '分时事项');
+  assert.equal(timed.startTime, '09:05');
+  assert.equal(timed.endTime, '10:30');
+  assert.equal(state.tasks.find(task => task.title === '旧的全天事项').startTime, null);
+  state = await a.service.syncNow();
+  assert.equal(state.sync.lastSyncError, null);
+  assert.equal(state.sync.pendingCount, 0);
+  assert.equal(db.prepare('SELECT start_time FROM tasks WHERE title = ?').get('分时事项').start_time, '09:05');
+  state = await b.service.syncNow();
+  assert.equal(state.sync.lastSyncError, null);
+  const pulled = state.tasks.find(task => task.title === '分时事项');
+  assert.equal(pulled.startTime, '09:05');
+  assert.equal(pulled.endTime, '10:30');
+  assert.equal(state.tasks.find(task => task.title === '旧的全天事项').startTime, null);
+  state = await b.service.updateTask(pulled.id, { title: pulled.title, startDate: pulled.startDate, endDate: pulled.endDate, startTime: '09:05', endTime: '11:00' });
+  assert.equal(state.tasks.find(task => task.id === pulled.id).endTime, '11:00');
+  state = await b.service.syncNow();
+  state = await a.service.syncNow();
+  assert.equal(state.tasks.find(task => task.id === pulled.id).endTime, '11:00');
+  a.service.dispose();
+  b.service.dispose();
+});
+
+test('an older protocol server is refused before timed operations are sent and loses no local time', async t => {
+  const calls = [];
+  const device = await makeDevice(t, {
+    token: 'nbd_unused_but_long_enough_token_value',
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), method: init?.method });
+      if (String(url).endsWith('/healthz')) return new Response(JSON.stringify({ ok: true, service: 'dsh-notebook-sync', protocol: 1 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      throw new Error('sync request must not be sent to protocol 1');
+    },
+  });
+  await device.service.updateSettings({ serverUrl: 'http://127.0.0.1:18080' });
+  await device.service.addTask({ title: '等待服务器升级', startDate: '2026-12-22', endDate: '2026-12-22', startTime: '14:15', endTime: '15:45' });
+  let state = await device.service.syncNow();
+  assert.equal(state.sync.lastSyncError.code, 'server_update_required');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[0].url, 'http://127.0.0.1:18080/healthz');
+  assert.equal(state.sync.pendingCount, 1);
+  assert.equal(state.tasks[0].startTime, '14:15');
+  assert.equal(state.tasks[0].endTime, '15:45');
+  device.service.dispose();
+});
+
 test('offline adds and deletes remain durable, retry with backoff state and converge after reconnect', async t => {
   const { db, running } = await setupServer(t);
   const tokenA = issueToken(db, { name: 'A' }).token;

@@ -55,7 +55,7 @@ test('health is public; sync requires a valid, non-revoked bearer token', async 
   const { db, running } = await setup(t);
   const health = await fetch(`${running.url}${HEALTH_PATH}`);
   assert.equal(health.status, 200);
-  assert.deepEqual(await health.json(), { ok: true, service: 'dsh-notebook-sync', protocol: 1 });
+  assert.deepEqual(await health.json(), { ok: true, service: 'dsh-notebook-sync', protocol: 2 });
 
   const noAuth = await sync(running.url, null, { cursor: 0, operations: [] });
   assert.equal(noAuth.status, 401);
@@ -233,14 +233,69 @@ test('an existing version-1 SQLite task table gains the nullable color column wi
     const columns = migrated.prepare('PRAGMA table_info(tasks)').all().map(column => column.name);
     assert.equal(columns.includes('color'), true);
     assert.equal(columns.includes('auto_tone'), true);
+    assert.equal(columns.includes('start_time'), true);
+    assert.equal(columns.includes('end_time'), true);
     const row = getTaskRow(migrated, 'nb_personal', TASK_A);
     const task = mapTaskRow(row);
     assert.equal(task.title, '升级前的跨天事项');
     assert.equal(task.version, 7);
     assert.equal(task.color, null);
     assert.equal(task.autoTone, null);
+    assert.equal(task.startTime, null);
+    assert.equal(task.endTime, null);
   } finally {
     migrated.close();
+  }
+});
+
+test('timed tasks round-trip start/end HH:mm, reject invalid pairs and can return to all-day', async t => {
+  const { db, running } = await setup(t);
+  const a = issueToken(db, { name: 'Timed A' });
+  const b = issueToken(db, { name: 'Timed B' });
+  const created = await sync(running.url, a.token, {
+    cursor: 0,
+    operations: [putOp('op-time-create01', TASK_A, 0, { startTime: '09:05', endTime: '10:30' })],
+  });
+  assert.equal(created.status, 200);
+  assert.equal(created.body.changes[0].startTime, '09:05');
+  assert.equal(created.body.changes[0].endTime, '10:30');
+  assert.equal(created.body.changes[0].startDate, '2026-12-19');
+  assert.equal(db.prepare('SELECT start_time, end_time FROM tasks WHERE id = ?').get(TASK_A).start_time, '09:05');
+  const pulled = await sync(running.url, b.token, { cursor: 0, operations: [] });
+  assert.equal(pulled.body.changes[0].startTime, '09:05');
+  assert.equal(pulled.body.changes[0].endTime, '10:30');
+
+  const crossMidnight = await sync(running.url, a.token, {
+    cursor: 1,
+    operations: [putOp('op-time-cross001', TASK_A, 1, { startDate: '2026-12-19', endDate: '2026-12-20', startTime: '23:40', endTime: '00:15' })],
+  });
+  assert.equal(crossMidnight.status, 200);
+  assert.equal(crossMidnight.body.changes[0].endDate, '2026-12-20');
+  assert.equal(crossMidnight.body.changes[0].endTime, '00:15');
+
+  const backToAllDay = await sync(running.url, a.token, {
+    cursor: 2,
+    operations: [putOp('op-time-allday01', TASK_A, 2, { startTime: null, endTime: null })],
+  });
+  assert.equal(backToAllDay.status, 200);
+  assert.equal(backToAllDay.body.changes[0].startTime, null);
+  assert.equal(backToAllDay.body.changes[0].endTime, null);
+
+  const invalidTimes = [
+    { startTime: '09:00' },
+    { endTime: '10:00' },
+    { startTime: '9:00', endTime: '10:00' },
+    { startTime: '24:00', endTime: '10:00' },
+    { startTime: '09:60', endTime: '10:00' },
+    { startDate: '2026-12-19', endDate: '2026-12-19', startTime: '09:00', endTime: '09:00' },
+    { startDate: '2026-12-19', endDate: '2026-12-19', startTime: '10:00', endTime: '09:00' },
+  ];
+  for (const times of invalidTimes) {
+    const invalid = await sync(running.url, a.token, {
+      cursor: 3,
+      operations: [putOp('op-time-invalid1', TASK_A, 3, times)],
+    });
+    assert.equal(invalid.status, 400, `times ${JSON.stringify(times)} must be rejected`);
   }
 });
 

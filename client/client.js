@@ -76,6 +76,9 @@ window.__ModuleLoader__.load({
       'form.add': '添加事项',
       'form.adding': '正在添加…',
       'form.to': '至',
+      'form.startTime': '开始时间',
+      'form.endTime': '结束时间',
+      'form.allDay': '全天',
       'form.titleAria': '事项文字',
       'day.emptyTitle': '这一天还没有安排',
       'day.emptyBody': '在上方写下一件事，给这一天留个小目标。',
@@ -87,6 +90,20 @@ window.__ModuleLoader__.load({
       'task.changeColor': '更改“{title}”的颜色',
       'task.editAria': '修改“{title}”的名称和日期',
       'task.editHint': '点击修改',
+      'task.allDay': '全天',
+      'timing.upcoming': '未开始',
+      'timing.ongoing': '进行中',
+      'timing.ended': '已结束',
+      'timing.startsIn': '距开始 {duration}',
+      'timing.endsIn': '距结束 {duration}',
+      'timing.startedAgo': '已开始 {duration}',
+      'timing.endedAgo': '已结束 {duration}',
+      'timing.duration': '持续 {duration}',
+      'timing.progress': '已进行 {percent}%',
+      'duration.day': '天',
+      'duration.hour': '小时',
+      'duration.minute': '分钟',
+      'duration.second': '秒',
       'edit.title': '事项名称',
       'edit.save': '保存修改',
       'edit.saving': '保存中…',
@@ -159,6 +176,8 @@ window.__ModuleLoader__.load({
       'error.invalid_task': '事项内容不完整，请检查后再试。',
       'error.invalid_date': '请填写有效的开始和结束日期。',
       'error.date_order': '结束日期不能早于开始日期。',
+      'error.invalid_time': '请填写有效的开始和结束时间（时:分），或选择全天。',
+      'error.time_order': '同一天内，结束时间必须晚于开始时间。',
       'error.invalid_color': '请选择自动配色、预设色或有效的十六进制颜色。',
       'error.invalid_server_url': '服务器地址格式不正确。',
       'error.insecure_server_url': '公网服务器必须使用 HTTPS；只有本机回环地址可以使用 HTTP。',
@@ -182,6 +201,7 @@ window.__ModuleLoader__.load({
       'error.invalid_response': '同步服务器返回了无法识别的内容。',
       'error.cursor_ahead': '同步游标与服务器不一致，请检查是否更换了服务器或数据。',
       'error.server_error': '同步服务器暂时出错，本机数据已保留。',
+      'error.server_update_required': '同步服务器版本过旧，暂时无法同步含时分的事项。请更新并重新部署服务器端；本机数据不会丢失。',
       'error.task_not_found': '这条事项已经不存在。',
       'error.conflict_unresolved': '这条事项还有同步冲突，请先处理冲突。',
       'error.host_unreachable': '无法连接本机 DSH 服务，请确认应用仍在运行。',
@@ -256,6 +276,9 @@ window.__ModuleLoader__.load({
       'form.add': 'Add task',
       'form.adding': 'Adding…',
       'form.to': 'to',
+      'form.startTime': 'Start time',
+      'form.endTime': 'End time',
+      'form.allDay': 'All day',
       'form.titleAria': 'Task text',
       'day.emptyTitle': 'Nothing planned for this day',
       'day.emptyBody': 'Add something above and give this day a small purpose.',
@@ -267,6 +290,20 @@ window.__ModuleLoader__.load({
       'task.changeColor': 'Change color for “{title}”',
       'task.editAria': 'Edit name and dates for “{title}”',
       'task.editHint': 'Click to edit',
+      'task.allDay': 'All day',
+      'timing.upcoming': 'Upcoming',
+      'timing.ongoing': 'In progress',
+      'timing.ended': 'Ended',
+      'timing.startsIn': 'Starts in {duration}',
+      'timing.endsIn': 'Ends in {duration}',
+      'timing.startedAgo': 'Started {duration} ago',
+      'timing.endedAgo': 'Ended {duration} ago',
+      'timing.duration': 'Duration {duration}',
+      'timing.progress': '{percent}% elapsed',
+      'duration.day': 'd',
+      'duration.hour': 'h',
+      'duration.minute': 'm',
+      'duration.second': 's',
       'edit.title': 'Task name',
       'edit.save': 'Save changes',
       'edit.saving': 'Saving…',
@@ -339,6 +376,8 @@ window.__ModuleLoader__.load({
       'error.invalid_task': 'Task details are incomplete. Check them and try again.',
       'error.invalid_date': 'Enter valid start and end dates.',
       'error.date_order': 'The end date cannot be earlier than the start date.',
+      'error.invalid_time': 'Enter valid start and end times (hour:minute), or choose All day.',
+      'error.time_order': 'On the same day, the end time must be later than the start time.',
       'error.invalid_color': 'Choose automatic coloring, a preset, or a valid hexadecimal color.',
       'error.invalid_server_url': 'That server address is not valid.',
       'error.insecure_server_url': 'A public server must use HTTPS; only a loopback address may use HTTP.',
@@ -362,6 +401,7 @@ window.__ModuleLoader__.load({
       'error.invalid_response': 'The sync server returned data that could not be recognized.',
       'error.cursor_ahead': 'The sync cursor does not match the server. Check whether the server or data changed.',
       'error.server_error': 'The sync server had a temporary error. Local data is safe.',
+      'error.server_update_required': 'The sync server is too old to sync timed tasks. Update and redeploy the server first; your local data is safe.',
       'error.task_not_found': 'This task no longer exists.',
       'error.conflict_unresolved': 'This task still has a sync conflict. Resolve it first.',
       'error.host_unreachable': 'Cannot reach the local DSH service. Check that the app is still running.',
@@ -371,9 +411,11 @@ window.__ModuleLoader__.load({
 
     const ERROR_CODES = new Set([
       'title_required', 'title_too_long', 'title_invalid_characters', 'invalid_task', 'invalid_date',
+      'invalid_time', 'time_order',
       'date_order', 'invalid_color', 'invalid_server_url', 'insecure_server_url', 'invalid_token', 'unauthorized',
       'network_error', 'timeout', 'rate_limited', 'invalid_response', 'cursor_ahead', 'server_error',
       'task_not_found', 'conflict_unresolved', 'host_unreachable', 'request_failed',
+      'server_update_required',
       'tunnel_port_in_use', 'ssh_not_found', 'ssh_auth_failed', 'ssh_host_key_failed', 'ssh_host_unresolved',
       'tunnel_connection_refused', 'tunnel_timeout', 'tunnel_start_failed', 'invalid_tunnel',
       'invalid_tunnel_target', 'tunnel_target_required', 'tunnel_requires_loopback',
@@ -660,6 +702,76 @@ window.__ModuleLoader__.load({
       }).format(new Date(iso));
     }
 
+    const CLOCK_TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+    function isValidClockTime(value) {
+      return typeof value === 'string' && CLOCK_TIME_RE.test(value);
+    }
+
+    function localDateTimeMs(date, time) {
+      const p = dateParts(date);
+      const tm = time.split(':').map(Number);
+      return new Date(p.year, p.month - 1, p.day, tm[0], tm[1], 0, 0).getTime();
+    }
+
+    /** Local wall-clock instants. All-day tasks start at 00:00 and end at the next midnight. */
+    function taskTimeline(task) {
+      const timed = isValidClockTime(task.startTime) && isValidClockTime(task.endTime);
+      const start = timed ? localDateTimeMs(task.startDate, task.startTime) : localDateTimeMs(task.startDate, '00:00');
+      let end;
+      if (timed) end = localDateTimeMs(task.endDate, task.endTime);
+      else {
+        const p = dateParts(task.endDate);
+        end = new Date(p.year, p.month - 1, p.day + 1, 0, 0, 0, 0).getTime();
+      }
+      const duration = Math.max(1, end - start);
+      const phase = nowMs => nowMs < start ? 'upcoming' : (nowMs < end ? 'ongoing' : 'ended');
+      const progress = nowMs => phase(nowMs) === 'upcoming' ? 0
+        : phase(nowMs) === 'ended' ? 100
+          : Math.max(0, Math.min(100, Math.floor(((nowMs - start) / (end - start)) * 100)));
+      return { timed, start, end, duration, phase, progress };
+    }
+
+    function defaultTaskTimes(date, now = new Date()) {
+      if (date !== dateString(now.getFullYear(), now.getMonth() + 1, now.getDate())) {
+        return { startTime: '09:00', endTime: '10:00' };
+      }
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      let startMinutes = Math.ceil((nowMinutes + 1) / 30) * 30;
+      if (startMinutes >= 23 * 60 + 30) startMinutes = 23 * 60;
+      const endMinutes = Math.min(startMinutes + 60, 23 * 60 + 59);
+      const clock = minutes => pad2(Math.floor(minutes / 60)) + ':' + pad2(minutes % 60);
+      return { startTime: clock(startMinutes), endTime: clock(endMinutes) };
+    }
+
+    /** Compact, localized duration from whole seconds. Units larger than the precision are omitted only when zero. */
+    function formatDurationSeconds(totalSeconds, activeLocale, t) {
+      const seconds = Math.max(0, Math.floor(totalSeconds));
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor((seconds % 86400) / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const rest = seconds % 60;
+      const zh = intlTag(activeLocale).startsWith('zh');
+      const part = (count, key) => zh ? `${count} ${t(key)}` : `${count}${t(key)}`;
+      const parts = [];
+      if (days > 0) parts.push(part(days, 'duration.day'));
+      if (hours > 0) parts.push(part(hours, 'duration.hour'));
+      if (minutes > 0) parts.push(part(minutes, 'duration.minute'));
+      if (rest > 0 || parts.length === 0) parts.push(part(rest, 'duration.second'));
+      return parts.join(zh ? ' ' : ' ');
+    }
+
+    function formatRemainingMs(ms, activeLocale, t) {
+      if (ms <= 0) return formatDurationSeconds(0, activeLocale, t);
+      if (ms < 60_000) return formatDurationSeconds(Math.ceil(ms / 1000), activeLocale, t);
+      return formatDurationSeconds(Math.ceil(ms / 60_000) * 60, activeLocale, t);
+    }
+
+    function formatElapsedMs(ms, activeLocale, t) {
+      if (ms < 60_000) return formatDurationSeconds(Math.max(0, Math.floor(ms / 1000)), activeLocale, t);
+      return formatDurationSeconds(Math.floor(ms / 60_000) * 60, activeLocale, t);
+    }
+
     function formatFullTimestamp(iso, activeLocale) {
       if (!iso) return '';
       return new Intl.DateTimeFormat(intlTag(activeLocale), {
@@ -705,6 +817,10 @@ window.__ModuleLoader__.load({
         h('circle', { cx: 8.5, cy: 14.5, r: 0.75, fill: 'currentColor', stroke: 'none' }),
         h('circle', { cx: 12, cy: 14.5, r: 0.75, fill: 'currentColor', stroke: 'none' }),
         h('circle', { cx: 15.5, cy: 14.5, r: 0.75, fill: 'currentColor', stroke: 'none' }),
+      ));
+      if (name === 'clock') return h('svg', props, h(React.Fragment, null,
+        h('circle', { cx: 12, cy: 12, r: 8.5 }),
+        h('path', { d: 'M12 7.5V12l3.1 2' }),
       ));
       if (name === 'list') return h('svg', props, h(React.Fragment, null,
         h('path', { d: 'M9 6h11M9 12h11M9 18h11' }),
@@ -754,6 +870,14 @@ window.__ModuleLoader__.load({
     }
 
     function formatTaskRange(task, activeLocale, t) {
+      const timed = isValidClockTime(task.startTime) && isValidClockTime(task.endTime);
+      if (timed && task.startDate === task.endDate) {
+        return formatShortDate(task.startDate, activeLocale) + ' · ' + task.startTime + ' – ' + task.endTime;
+      }
+      if (timed) {
+        return formatShortDate(task.startDate, activeLocale) + ' ' + task.startTime + ' – '
+          + formatShortDate(task.endDate, activeLocale) + ' ' + task.endTime;
+      }
       if (task.startDate === task.endDate) {
         return t('task.onlyDay', { date: formatShortDate(task.startDate, activeLocale) });
       }
@@ -764,10 +888,39 @@ window.__ModuleLoader__.load({
     }
 
     function conflictDateRange(task, activeLocale, t) {
-      return t('conflict.dateRange', {
-        start: formatShortDate(task.startDate, activeLocale),
-        end: formatShortDate(task.endDate, activeLocale),
-      });
+      return formatTaskRange(task, activeLocale, t);
+    }
+
+    function TaskTiming({ task, nowMs, activeLocale, t }) {
+      const timeline = taskTimeline(task);
+      const phase = timeline.phase(nowMs);
+      const progress = timeline.progress(nowMs);
+      const items = [];
+      if (phase === 'upcoming') {
+        items.push({ key: 'start', text: t('timing.startsIn', { duration: formatRemainingMs(timeline.start - nowMs, activeLocale, t) }) });
+        items.push({ key: 'end', text: t('timing.endsIn', { duration: formatRemainingMs(timeline.end - nowMs, activeLocale, t) }) });
+      } else if (phase === 'ongoing') {
+        items.push({ key: 'start', text: t('timing.startedAgo', { duration: formatElapsedMs(nowMs - timeline.start, activeLocale, t) }) });
+        items.push({ key: 'end', text: t('timing.endsIn', { duration: formatRemainingMs(timeline.end - nowMs, activeLocale, t) }) });
+      } else {
+        items.push({ key: 'end', text: t('timing.endedAgo', { duration: formatElapsedMs(nowMs - timeline.end, activeLocale, t) }) });
+      }
+      items.push({ key: 'duration', text: t('timing.duration', { duration: formatDurationSeconds(timeline.duration / 1000, activeLocale, t) }) });
+      return h('span', {
+        className: 'dsn-task-timing is-' + phase, 'aria-live': 'off',
+      },
+        h('span', { className: 'dsn-timing-head' },
+          h('span', { className: 'dsn-timing-state' }, icon('clock', 12), t('timing.' + phase)),
+          phase === 'ongoing' ? h('span', { className: 'dsn-timing-percent' }, t('timing.progress', { percent: progress })) : null,
+          !timeline.timed ? h('span', { className: 'dsn-timing-allday' }, t('task.allDay')) : null,
+        ),
+        h('span', { className: 'dsn-timing-details' },
+          items.map(item => h('span', { className: 'dsn-timing-item', key: item.key }, item.text)),
+        ),
+        h('span', { className: 'dsn-timing-track', 'aria-hidden': 'true' },
+          h('span', { className: 'dsn-timing-fill', style: { width: progress + '%' } }),
+        ),
+      );
     }
 
     function syncPresentation(sync, activeLocale, t) {
@@ -800,7 +953,9 @@ window.__ModuleLoader__.load({
       const [viewMonth, setViewMonth] = useState(() => firstOfMonth(today));
       const [taskView, setTaskView] = useState('day');
       const [allSort, setAllSort] = useState('start');
-      const [form, setForm] = useState({ title: '', startDate: today, endDate: today });
+      const [form, setForm] = useState(() => ({
+        title: '', startDate: today, endDate: today, allDay: false, ...defaultTaskTimes(today),
+      }));
       const [formError, setFormError] = useState(null);
       const [formErrorField, setFormErrorField] = useState(null);
       const [submitting, setSubmitting] = useState(false);
@@ -819,7 +974,8 @@ window.__ModuleLoader__.load({
       const [colorBusy, setColorBusy] = useState(false);
       const [customHsl, setCustomHsl] = useState(DEFAULT_CUSTOM_HSL);
       const [editingTaskId, setEditingTaskId] = useState(null);
-      const [editDraft, setEditDraft] = useState({ title: '', startDate: '', endDate: '' });
+      const [editDraft, setEditDraft] = useState({ title: '', startDate: '', endDate: '', startTime: '09:00', endTime: '10:00', allDay: true });
+      const [nowMs, setNowMs] = useState(() => Date.now());
       const [editError, setEditError] = useState(null);
       const [editSaving, setEditSaving] = useState(false);
       const [manualSyncing, setManualSyncing] = useState(false);
@@ -880,7 +1036,14 @@ window.__ModuleLoader__.load({
         if (editSaving) return;
         setColorPickerTaskId(null);
         setEditingTaskId(task.id);
-        setEditDraft({ title: task.title, startDate: task.startDate, endDate: task.endDate });
+        const timed = isValidClockTime(task.startTime) && isValidClockTime(task.endTime);
+        const fallback = defaultTaskTimes(task.startDate);
+        setEditDraft({
+          title: task.title, startDate: task.startDate, endDate: task.endDate,
+          allDay: !timed,
+          startTime: timed ? task.startTime : fallback.startTime,
+          endTime: timed ? task.endTime : fallback.endTime,
+        });
         setEditError(null);
       }
 
@@ -948,6 +1111,12 @@ window.__ModuleLoader__.load({
         return () => { alive = false; };
       }, []);
 
+      // One lightweight clock drives every countdown; task data itself is never rewritten by ticking.
+      useEffect(() => {
+        const timer = setInterval(() => setNowMs(Date.now()), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
       const syncNow = useCallback(async () => {
         if (syncBusyRef.current) return null;
         syncBusyRef.current = true;
@@ -984,7 +1153,10 @@ window.__ModuleLoader__.load({
       }, [configured, syncNow]);
 
       useEffect(() => {
-        setForm(current => ({ ...current, startDate: selectedDate, endDate: selectedDate }));
+        setForm(current => ({
+          ...current, startDate: selectedDate, endDate: selectedDate,
+          ...(current.startDate !== selectedDate ? defaultTaskTimes(selectedDate) : {}),
+        }));
         setFormError(null);
         setFormErrorField(null);
         setColorPickerTaskId(null);
@@ -1084,7 +1256,7 @@ window.__ModuleLoader__.load({
       );
       const allTasks = useMemo(() => {
         if (allSort === 'start') return tasks;
-        return [...tasks].sort((left, right) => left.endDate.localeCompare(right.endDate)
+        return [...tasks].sort((left, right) => (left.endDate + ' ' + (left.endTime ?? '23:59')).localeCompare(right.endDate + ' ' + (right.endTime ?? '23:59'))
           || left.startDate.localeCompare(right.startDate)
           || left.createdAt.localeCompare(right.createdAt)
           || left.id.localeCompare(right.id));
@@ -1264,17 +1436,32 @@ window.__ModuleLoader__.load({
           setFormError(errorText('date_order', tz));
           return;
         }
+        if (!form.allDay) {
+          if (!isValidClockTime(form.startTime) || !isValidClockTime(form.endTime)) {
+            setFormErrorField('times');
+            setFormError(errorText('invalid_time', tz));
+            return;
+          }
+          if (form.startDate === form.endDate && form.startTime >= form.endTime) {
+            setFormErrorField('times');
+            setFormError(errorText('time_order', tz));
+            return;
+          }
+        }
         const beforeIds = new Set(tasks.map(task => task.id));
         setSubmitting(true);
         clearFormIssue();
         let next;
         try {
           next = await apiRequest('/tasks', {
-            method: 'POST', body: { title: form.title, startDate: form.startDate, endDate: form.endDate },
+            method: 'POST', body: {
+              title: form.title, startDate: form.startDate, endDate: form.endDate,
+              startTime: form.allDay ? null : form.startTime, endTime: form.allDay ? null : form.endTime,
+            },
           });
         } catch (error) {
           const code = error instanceof UiError ? error.code : 'request_failed';
-          setFormErrorField(code === 'title_required' || code === 'title_too_long' || code === 'title_invalid_characters' ? 'title' : (code === 'invalid_date' || code === 'date_order' ? 'dates' : null));
+          setFormErrorField(code === 'title_required' || code === 'title_too_long' || code === 'title_invalid_characters' ? 'title' : (code === 'invalid_date' || code === 'date_order' ? 'dates' : (code === 'invalid_time' || code === 'time_order' ? 'times' : null)));
           setFormError(errorText(code, tz));
           setSubmitting(false);
           return;
@@ -1287,7 +1474,7 @@ window.__ModuleLoader__.load({
           changeSelectedDate(nextSelected);
           changeViewMonth(firstOfMonth(nextSelected));
         }
-        setForm({ title: '', startDate: nextSelected, endDate: nextSelected });
+        setForm({ title: '', startDate: nextSelected, endDate: nextSelected, allDay: form.allDay, ...defaultTaskTimes(nextSelected) });
         setSubmitting(false);
         notify('success', t('toast.added'));
         if (next.sync.configured) void syncNow().catch(() => {});
@@ -1370,13 +1557,26 @@ window.__ModuleLoader__.load({
           setEditError(errorText('date_order', tz));
           return;
         }
+        if (!editDraft.allDay) {
+          if (!isValidClockTime(editDraft.startTime) || !isValidClockTime(editDraft.endTime)) {
+            setEditError(errorText('invalid_time', tz));
+            return;
+          }
+          if (editDraft.startDate === editDraft.endDate && editDraft.startTime >= editDraft.endTime) {
+            setEditError(errorText('time_order', tz));
+            return;
+          }
+        }
         setEditSaving(true);
         setEditError(null);
         let next;
         try {
           next = await apiRequest('/tasks/' + encodeURIComponent(taskId) + '/edit', {
             method: 'POST',
-            body: { title: editDraft.title, startDate: editDraft.startDate, endDate: editDraft.endDate },
+            body: {
+              title: editDraft.title, startDate: editDraft.startDate, endDate: editDraft.endDate,
+              startTime: editDraft.allDay ? null : editDraft.startTime, endTime: editDraft.allDay ? null : editDraft.endTime,
+            },
           });
         } catch (error) {
           setEditSaving(false);
@@ -1990,32 +2190,61 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                   h('div', { className: 'dsn-add-row' },
-                    h('label', { className: 'dsn-date-field' },
+                    h('div', { className: 'dsn-date-field' },
                       h('span', null, tz('form.start')),
-                      h('input', {
-                        className: 'dsn-date-input', type: 'date', value: form.startDate, required: true,
-                        'aria-invalid': formErrorField === 'dates' ? 'true' : undefined,
-                        'aria-describedby': formError && formErrorField === 'dates' ? 'dsn-form-error' : undefined,
-                        onChange: event => {
-                          const value = event.target.value;
-                          setForm(current => ({
-                            ...current, startDate: value,
-                            endDate: current.endDate && value && current.endDate < value ? value : current.endDate,
-                          }));
-                          if (formError) clearFormIssue();
-                        },
-                      }),
+                      h('div', { className: 'dsn-datetime-controls' },
+                        h('input', {
+                          className: 'dsn-date-input dsn-control-grow', type: 'date', value: form.startDate, required: true,
+                          'aria-label': tz('form.start'),
+                          'aria-invalid': formErrorField === 'dates' ? 'true' : undefined,
+                          'aria-describedby': formError && formErrorField === 'dates' ? 'dsn-form-error' : undefined,
+                          onChange: event => {
+                            const value = event.target.value;
+                            setForm(current => ({
+                              ...current, startDate: value,
+                              endDate: current.endDate && value && current.endDate < value ? value : current.endDate,
+                            }));
+                            if (formError) clearFormIssue();
+                          },
+                        }),
+                        form.allDay ? null : h('input', {
+                          className: 'dsn-date-input dsn-time-input', type: 'time', step: 60, value: form.startTime, required: true,
+                          'aria-label': tz('form.startTime'),
+                          'aria-invalid': formErrorField === 'times' ? 'true' : undefined,
+                          'aria-describedby': formError && formErrorField === 'times' ? 'dsn-form-error' : undefined,
+                          onChange: event => { setForm(current => ({ ...current, startTime: event.target.value })); if (formError) clearFormIssue(); },
+                        }),
+                      ),
                     ),
                     h('span', { className: 'dsn-date-separator', 'aria-hidden': true }, icon('arrowRight', 15)),
-                    h('label', { className: 'dsn-date-field' },
+                    h('div', { className: 'dsn-date-field' },
                       h('span', null, tz('form.end')),
+                      h('div', { className: 'dsn-datetime-controls' },
+                        h('input', {
+                          className: 'dsn-date-input dsn-control-grow', type: 'date', value: form.endDate, required: true,
+                          min: form.startDate || undefined,
+                          'aria-label': tz('form.end'),
+                          'aria-invalid': formErrorField === 'dates' ? 'true' : undefined,
+                          'aria-describedby': formError && formErrorField === 'dates' ? 'dsn-form-error' : undefined,
+                          onChange: event => { setForm(current => ({ ...current, endDate: event.target.value })); if (formError) clearFormIssue(); },
+                        }),
+                        form.allDay ? null : h('input', {
+                          className: 'dsn-date-input dsn-time-input', type: 'time', step: 60, value: form.endTime, required: true,
+                          'aria-label': tz('form.endTime'),
+                          'aria-invalid': formErrorField === 'times' ? 'true' : undefined,
+                          'aria-describedby': formError && formErrorField === 'times' ? 'dsn-form-error' : undefined,
+                          onChange: event => { setForm(current => ({ ...current, endTime: event.target.value })); if (formError) clearFormIssue(); },
+                        }),
+                      ),
+                    ),
+                  ),
+                  h('div', { className: 'dsn-add-options' },
+                    h('label', { className: 'dsn-check-row dsn-allday-check' },
                       h('input', {
-                        className: 'dsn-date-input', type: 'date', value: form.endDate, required: true,
-                        min: form.startDate || undefined,
-                        'aria-invalid': formErrorField === 'dates' ? 'true' : undefined,
-                        'aria-describedby': formError && formErrorField === 'dates' ? 'dsn-form-error' : undefined,
-                        onChange: event => { setForm(current => ({ ...current, endDate: event.target.value })); if (formError) clearFormIssue(); },
+                        type: 'checkbox', checked: form.allDay, disabled: submitting,
+                        onChange: event => { setForm(current => ({ ...current, allDay: event.target.checked })); if (formErrorField === 'times' && formError) clearFormIssue(); },
                       }),
+                      h('span', null, tz('form.allDay')),
                     ),
                     h('button', { type: 'submit', className: 'dsn-btn dsn-btn-primary dsn-add-submit', disabled: submitting },
                       submitting ? h(Spinner) : icon('plus', 16),
@@ -2164,6 +2393,7 @@ window.__ModuleLoader__.load({
                                   task.hasConflict ? h('span', { className: 'dsn-task-warning' }, icon('alert', 12), tz('task.conflictBadge')) : null,
                                   editing ? null : h('span', { className: 'dsn-task-edit-hint' }, icon('pencil', 12), tz('task.editHint')),
                                 ),
+                                h(TaskTiming, { task, nowMs, activeLocale, t: tz }),
                               ),
                             ),
                             h('button', {
@@ -2184,28 +2414,51 @@ window.__ModuleLoader__.load({
                               }),
                             ),
                             h('div', { className: 'dsn-edit-dates' },
-                              h('label', { className: 'dsn-edit-field' },
+                              h('div', { className: 'dsn-edit-field' },
                                 h('span', { className: 'dsn-edit-label' }, tz('form.start')),
-                                h('input', {
-                                  className: 'dsn-date-input', type: 'date', value: editDraft.startDate, disabled: editSaving,
-                                  onChange: event => {
-                                    const value = event.target.value;
-                                    setEditDraft(current => ({
-                                      ...current, startDate: value,
-                                      endDate: current.endDate && value && current.endDate < value ? value : current.endDate,
-                                    }));
-                                    if (editError) setEditError(null);
-                                  },
-                                }),
+                                h('div', { className: 'dsn-datetime-controls' },
+                                  h('input', {
+                                    className: 'dsn-date-input dsn-control-grow', type: 'date', value: editDraft.startDate, disabled: editSaving,
+                                    'aria-label': tz('form.start'),
+                                    onChange: event => {
+                                      const value = event.target.value;
+                                      setEditDraft(current => ({
+                                        ...current, startDate: value,
+                                        endDate: current.endDate && value && current.endDate < value ? value : current.endDate,
+                                      }));
+                                      if (editError) setEditError(null);
+                                    },
+                                  }),
+                                  editDraft.allDay ? null : h('input', {
+                                    className: 'dsn-date-input dsn-time-input', type: 'time', step: 60, value: editDraft.startTime, disabled: editSaving,
+                                    'aria-label': tz('form.startTime'),
+                                    onChange: event => { setEditDraft(current => ({ ...current, startTime: event.target.value })); if (editError) setEditError(null); },
+                                  }),
+                                ),
                               ),
                               h('span', { className: 'dsn-date-separator', 'aria-hidden': true }, icon('arrowRight', 15)),
-                              h('label', { className: 'dsn-edit-field' },
+                              h('div', { className: 'dsn-edit-field' },
                                 h('span', { className: 'dsn-edit-label' }, tz('form.end')),
-                                h('input', {
-                                  className: 'dsn-date-input', type: 'date', value: editDraft.endDate, min: editDraft.startDate || undefined, disabled: editSaving,
-                                  onChange: event => { setEditDraft(current => ({ ...current, endDate: event.target.value })); if (editError) setEditError(null); },
-                                }),
+                                h('div', { className: 'dsn-datetime-controls' },
+                                  h('input', {
+                                    className: 'dsn-date-input dsn-control-grow', type: 'date', value: editDraft.endDate, min: editDraft.startDate || undefined, disabled: editSaving,
+                                    'aria-label': tz('form.end'),
+                                    onChange: event => { setEditDraft(current => ({ ...current, endDate: event.target.value })); if (editError) setEditError(null); },
+                                  }),
+                                  editDraft.allDay ? null : h('input', {
+                                    className: 'dsn-date-input dsn-time-input', type: 'time', step: 60, value: editDraft.endTime, disabled: editSaving,
+                                    'aria-label': tz('form.endTime'),
+                                    onChange: event => { setEditDraft(current => ({ ...current, endTime: event.target.value })); if (editError) setEditError(null); },
+                                  }),
+                                ),
                               ),
+                            ),
+                            h('label', { className: 'dsn-check-row dsn-edit-allday' },
+                              h('input', {
+                                type: 'checkbox', checked: editDraft.allDay, disabled: editSaving,
+                                onChange: event => { setEditDraft(current => ({ ...current, allDay: event.target.checked })); if (editError) setEditError(null); },
+                              }),
+                              h('span', null, tz('form.allDay')),
                             ),
                             editError ? h('p', { className: 'dsn-inline-error', role: 'alert' }, icon('alert', 15), h('span', null, editError)) : null,
                             h('div', { className: 'dsn-edit-actions' },
@@ -2690,9 +2943,16 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-title-input:hover, .dsn-input:hover { border-color: var(--dsw-alias-border-l2); }
 .dsn-title-input:focus, .dsn-input:focus { border-color: var(--dsw-alias-brand-primary); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent); }
 .dsn-title-input[aria-invalid='true'] { border-color: var(--dsw-alias-state-error-primary); }
-.dsn-add-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.dsn-add-row { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); align-items: end; gap: 8px; }
 .dsn-date-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 118px; min-width: 0; }
 .dsn-date-field > span { padding-left: 2px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--dsw-alias-label-secondary); }
+.dsn-datetime-controls { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+.dsn-datetime-controls .dsn-control-grow { flex: none; width: 100%; }
+.dsn-datetime-controls .dsn-time-input { flex: none; width: 100%; padding-inline: 9px; }
+.dsn-add-row > .dsn-date-separator { align-self: center; height: auto; margin-top: 16px; }
+.dsn-add-options { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dsn-allday-check { flex: none; padding-inline: 2px; color: var(--dsw-alias-label-secondary); }
+.dsn-date-input[aria-invalid='true'] { border-color: var(--dsw-alias-state-error-primary); }
 .dsn-date-input {
   width: 100%;
   height: 36px;
@@ -2904,6 +3164,22 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-task-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; padding-top: 1px; }
 .dsn-task-title { font-size: 14px; line-height: 21px; font-weight: 500; overflow-wrap: anywhere; }
 .dsn-task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 17px; font-variant-numeric: tabular-nums; }
+.dsn-task-timing { display: flex; flex-direction: column; gap: 6px; margin-top: 5px; --dsn-status: var(--dsw-alias-brand-primary); }
+.dsn-task-timing.is-ongoing { --dsn-status: var(--dsw-alias-state-success-primary); }
+.dsn-task-timing.is-ended { --dsn-status: var(--dsw-alias-label-secondary); }
+.dsn-timing-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; }
+.dsn-timing-state { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px 1px 6px; border-radius: 999px; color: var(--dsn-status); background: color-mix(in srgb, var(--dsn-status) 12%, transparent); font-size: 10px; line-height: 17px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.dsn-timing-percent { font-size: 10px; line-height: 17px; color: var(--dsn-status); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dsn-timing-allday { padding: 1px 6px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 17px; font-weight: 500; white-space: nowrap; }
+.dsn-timing-details { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; font-size: 11px; line-height: 17px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
+.dsn-timing-item { display: inline-flex; align-items: center; white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4.5%, transparent); }
+.dsn-timing-item:first-child { color: var(--dsw-alias-label-primary); font-weight: 500; }
+.dsn-task-timing.is-ended .dsn-timing-item:first-child { color: var(--dsw-alias-label-secondary); font-weight: 500; }
+.dsn-timing-track { display: block; width: 100%; height: 3px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent); }
+.dsn-timing-fill { display: block; height: 100%; border-radius: inherit; background: var(--dsn-status); transition: width .5s ease; }
+.dsn-task-timing.is-upcoming .dsn-timing-fill { background: var(--dsw-alias-state-idle-primary); }
+.dsn-task-timing.is-ended .dsn-timing-fill { opacity: .5; }
+.dsn-edit-allday { padding-left: 2px; color: var(--dsw-alias-label-secondary); }
 .dsn-task-warning { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 15%, transparent); color: var(--dsw-alias-label-primary); font-weight: 500; }
 .dsn-task-edit-hint { display: inline-flex; align-items: center; gap: 2px; margin-left: 3px; color: var(--dsw-alias-label-secondary); opacity: .74; white-space: nowrap; transition: opacity .15s ease, color .15s ease; }
 .dsn-task-select:hover .dsn-task-edit-hint, .dsn-task-select:focus-visible .dsn-task-edit-hint { opacity: 1; color: var(--dsw-alias-label-primary); }
@@ -2917,7 +3193,7 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-edit-dates { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
 .dsn-edit-dates .dsn-edit-field { flex: 1 1 118px; }
 .dsn-edit-dates .dsn-date-input { height: 34px; }
-.dsn-edit-dates .dsn-date-separator { height: 34px; }
+.dsn-edit-dates .dsn-date-separator { align-self: center; height: auto; margin-top: 16px; }
 .dsn-edit-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .dsn-footer { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; text-align: center; font-size: 11px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 .dsn-footer-dot { width: 5px; height: 5px; flex: none; border-radius: 50%; background: var(--dsw-alias-state-idle-primary); }
@@ -3031,12 +3307,15 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
   .dsn-today-tag { display: none; }
   .dsn-month-title { font-size: 18px; }
   .dsn-month-btn { width: 28px; height: 28px; }
+  .dsn-add-row { grid-template-columns: 1fr; }
+  .dsn-add-row > .dsn-date-separator { display: none; }
   .dsn-conflict-compare { grid-template-columns: 1fr; }
   .dsn-conflict-arrow { transform: rotate(90deg); height: 18px; }
   .dsn-toast { bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dsn-toast { animation: none; }
+  .dsn-timing-fill { transition: none; }
   .dsn-week, .dsn-event-bar, .dsn-event-label, .dsn-selection-frame, .dsn-day-number, .dsn-color-swatch, .dsn-task-editor, .dsn-view-tab, .dsn-view-tab-count, .dsn-sort-btn { transition: none !important; animation: none !important; }
   .dsn-task-panel { animation: none !important; }
   .dsn-event-bar.is-masked { transform: none; }

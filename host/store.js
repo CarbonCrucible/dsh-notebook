@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { areValidTaskTimes } from '../shared/protocol.js';
 
 export const LOCAL_SCHEMA_VERSION = 1;
 
@@ -58,6 +59,12 @@ function assertLoadedDocument(doc) {
     if (task.autoTone === undefined) task.autoTone = null;
     if (task.autoTone !== null && !(Number.isInteger(task.autoTone) && task.autoTone >= 0 && task.autoTone < 8)) {
       throw new Error('local task autoTone is invalid');
+    }
+    // Documents written before timed tasks existed are all-day, not invalid.
+    if (task.startTime === undefined) task.startTime = null;
+    if (task.endTime === undefined) task.endTime = null;
+    if (!areValidTaskTimes(task.startTime, task.endTime, task.startDate, task.endDate)) {
+      throw new Error('local task time is invalid');
     }
     if (task.deletedAt !== null && typeof task.deletedAt !== 'string') throw new Error('local tombstone is invalid');
     if (!Number.isInteger(task.version) || task.version < 0) throw new Error('local task version is invalid');

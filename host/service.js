@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
   AUTO_TONE_COUNT,
+  HEALTH_PATH,
   LIMITS,
+  PROTOCOL_VERSION,
   buildSyncUrl,
   isIsoTimestamp,
   isTaskColor,
@@ -83,6 +85,8 @@ function fromServerTask(serverTask) {
     title: serverTask.title,
     startDate: serverTask.startDate,
     endDate: serverTask.endDate,
+    startTime: serverTask.startTime ?? null,
+    endTime: serverTask.endTime ?? null,
     createdAt: serverTask.createdAt,
     updatedAt: serverTask.updatedAt,
     deletedAt: serverTask.deletedAt,
@@ -101,6 +105,8 @@ function toPublicTask(task) {
     title: task.title,
     startDate: task.startDate,
     endDate: task.endDate,
+    startTime: task.startTime ?? null,
+    endTime: task.endTime ?? null,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
     color: task.color ?? null,
@@ -115,6 +121,8 @@ function publicServerTask(task) {
     title: task.title,
     startDate: task.startDate,
     endDate: task.endDate,
+    startTime: task.startTime ?? null,
+    endTime: task.endTime ?? null,
     deletedAt: task.deletedAt,
     color: task.color ?? null,
     autoTone: task.autoTone ?? null,
@@ -123,6 +131,7 @@ function publicServerTask(task) {
 
 function compareTasks(a, b) {
   return a.startDate.localeCompare(b.startDate)
+    || (a.startTime ?? '').localeCompare(b.startTime ?? '')
     || a.createdAt.localeCompare(b.createdAt)
     || a.id.localeCompare(b.id);
 }
@@ -227,6 +236,8 @@ export class NotebookService {
         title: task.conflict.localTitle ?? task.pendingOp?.data?.title ?? task.title,
         startDate: task.conflict.localStartDate ?? task.pendingOp?.data?.startDate ?? task.startDate,
         endDate: task.conflict.localEndDate ?? task.pendingOp?.data?.endDate ?? task.endDate,
+        startTime: task.conflict.localStartTime ?? task.pendingOp?.data?.startTime ?? task.startTime ?? null,
+        endTime: task.conflict.localEndTime ?? task.pendingOp?.data?.endTime ?? task.endTime ?? null,
         serverTask: publicServerTask(task.conflict.current),
         reason: task.conflict.reason,
       }))
@@ -283,6 +294,8 @@ export class NotebookService {
       title: checked.value.title,
       startDate: checked.value.startDate,
       endDate: checked.value.endDate,
+      startTime: checked.value.startTime,
+      endTime: checked.value.endTime,
       color: null,
       autoTone,
       createdAt: now,
@@ -323,13 +336,16 @@ export class NotebookService {
     const task = state.tasks[id];
     if (!task || task.deletedAt !== null) throw new ServiceError('task_not_found');
     if (task.conflict !== null) throw new ServiceError('conflict_unresolved');
-    const { title, startDate, endDate } = checked.value;
-    if (task.title === title && task.startDate === startDate && task.endDate === endDate) {
+    const { title, startDate, endDate, startTime, endTime } = checked.value;
+    if (task.title === title && task.startDate === startDate && task.endDate === endDate
+      && (task.startTime ?? null) === startTime && (task.endTime ?? null) === endTime) {
       return this.getPublicState();
     }
     task.title = title;
     task.startDate = startDate;
     task.endDate = endDate;
+    task.startTime = startTime;
+    task.endTime = endTime;
     task.updatedAt = this.now();
     task.dirty = true;
     // A pending/in-flight snapshot stays immutable; the edit becomes the next versioned operation.
@@ -524,6 +540,8 @@ export class NotebookService {
                 title: task.title,
                 startDate: task.startDate,
                 endDate: task.endDate,
+                startTime: task.startTime ?? null,
+                endTime: task.endTime ?? null,
                 color: task.color ?? null,
                 autoTone: task.autoTone ?? null,
                 createdAt: task.createdAt,
@@ -552,6 +570,28 @@ export class NotebookService {
       let downloaded = 0;
       let conflicts = 0;
       const acceptedIds = new Set();
+      const needsTimedProtocol = Object.values(state.tasks).some(task =>
+        (task.deletedAt === null && ((task.startTime ?? null) !== null || (task.endTime ?? null) !== null))
+        || (task.pendingOp?.kind === 'put' && ((task.pendingOp.data?.startTime ?? null) !== null || (task.pendingOp.data?.endTime ?? null) !== null)));
+      if (needsTimedProtocol) {
+        // Protocol 1 servers silently discard startTime/endTime. Never send a timed task until the
+        // server has confirmed it understands those fields, otherwise its echo would erase them.
+        let healthResponse;
+        try {
+          healthResponse = await this.fetchImpl(`${state.serverUrl.replace(/\/+$/, '')}${HEALTH_PATH}`, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(this.syncTimeoutMs),
+          });
+        } catch (error) {
+          if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new SyncFailure('timeout');
+          throw new SyncFailure('network_error');
+        }
+        let health = null;
+        try { health = await healthResponse.json(); } catch { /* reported below */ }
+        if (!healthResponse.ok || !health || health.ok !== true) throw new SyncFailure('server_error');
+        if (health.protocol !== PROTOCOL_VERSION) throw new SyncFailure('server_update_required');
+      }
       let response;
       try {
         response = await this.fetchImpl(buildSyncUrl(state.serverUrl), {
@@ -623,6 +663,8 @@ export class NotebookService {
             localTitle: task.pendingOp.data?.title ?? task.title,
             localStartDate: task.pendingOp.data?.startDate ?? task.startDate,
             localEndDate: task.pendingOp.data?.endDate ?? task.endDate,
+            localStartTime: task.pendingOp.data?.startTime ?? task.startTime ?? null,
+            localEndTime: task.pendingOp.data?.endTime ?? task.endTime ?? null,
             detectedAt: now,
           };
         }

@@ -2986,7 +2986,7 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-event-bar:hover { background-color: color-mix(in srgb, var(--dsn-tone) 25%, var(--dsw-alias-bg-layer-1)); }
 .dsn-event-bar.is-folded.is-revealed { transition-delay: 0ms, calc(var(--dsn-fold-order, 0) * 28ms), calc(var(--dsn-fold-order, 0) * 28ms), 0ms, 0ms, 0ms; }
 .dsn-event-bar.is-masked { opacity: 0; transform: translateY(-4px); pointer-events: none; transition-delay: 0ms; }
-.dsn-event-label { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.dsn-event-label { display: block; flex: 1 1 auto; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .dsn-event-label-text { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
 .dsn-event-bar.is-day-focused .dsn-event-label {
   position: absolute;
@@ -3011,7 +3011,7 @@ html[data-platform='darwin'] .dsn-header { padding-top: calc(28px + var(--dsh-fr
 .dsn-event-bar.is-day-focused .dsn-event-label.is-edge-end { text-align: right; }
 .dsn-event-bar.is-continued-left { border-top-left-radius: 4px; border-bottom-left-radius: 4px; border-left-color: transparent; }
 .dsn-event-bar.is-continued-right { border-top-right-radius: 4px; border-bottom-right-radius: 4px; border-right-color: transparent; }
-.dsn-event-bar.is-compact { padding-inline: 4px; }
+.dsn-event-bar.is-compact { padding-inline: 3px; }
 .dsn-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; padding: 12px 4px 0; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
 .dsn-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .dsn-legend-today { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent); }
